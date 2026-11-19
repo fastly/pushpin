@@ -112,7 +112,7 @@ public:
     QByteArray sid;
     DomainMap::Entry route;
     HttpRequestData requestData;
-    QHostAddress peerAddress;
+    IpAddr peerAddress;
     State state;
     bool errored;
     ErrorCondition errorCondition;
@@ -962,7 +962,7 @@ CowByteArray SockJsSession::sid() const { return d->sid; }
 
 DomainMap::Entry SockJsSession::route() const { return d->route; }
 
-QHostAddress SockJsSession::peerAddress() const { return d->peerAddress; }
+IpAddr SockJsSession::peerAddress() const { return d->peerAddress; }
 
 void SockJsSession::setConnectHost([[maybe_unused]] const CowString &host) {
     // This class is server only

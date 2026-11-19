@@ -26,8 +26,8 @@
 #include "cowstring.h"
 #include "cowurl.h"
 #include "httpheaders.h"
+#include "ipaddr.h"
 #include "variant.h"
-#include <QHostAddress>
 
 class ZhttpRequestPacket {
 public:
@@ -77,7 +77,7 @@ public:
 
     Variant userData;
 
-    QHostAddress peerAddress;
+    IpAddr peerAddress;
     int peerPort;
 
     CowString connectHost;

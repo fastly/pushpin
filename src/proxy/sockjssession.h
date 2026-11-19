@@ -27,8 +27,8 @@
 #include "cowurl.h"
 #include "domainmap.h"
 #include "httpheaders.h"
+#include "ipaddr.h"
 #include "websocket.h"
-#include <QHostAddress>
 #include <boost/signals2.hpp>
 
 using Connection = boost::signals2::scoped_connection;
@@ -49,7 +49,7 @@ public:
 
     // Reimplemented
 
-    virtual QHostAddress peerAddress() const;
+    virtual IpAddr peerAddress() const;
 
     virtual void setConnectHost(const CowString &host);
     virtual void setConnectPort(int port);

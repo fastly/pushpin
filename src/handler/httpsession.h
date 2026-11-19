@@ -59,7 +59,7 @@ public:
     class AcceptData {
     public:
         QByteArray from;
-        QHostAddress logicalPeerAddress;
+        IpAddr logicalPeerAddress;
         bool debug;
         bool isRetry;
         bool autoCrossOrigin;

@@ -39,8 +39,8 @@ public:
     public:
         ZhttpRequest::Rid rid;
         bool https;
-        QHostAddress peerAddress;
-        QHostAddress logicalPeerAddress;
+        IpAddr peerAddress;
+        IpAddr logicalPeerAddress;
         bool debug;
         bool isRetry;
         bool autoCrossOrigin;

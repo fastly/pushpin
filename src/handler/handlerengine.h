@@ -24,7 +24,7 @@
 #ifndef HANDLERENGINE_H
 #define HANDLERENGINE_H
 
-#include <QHostAddress>
+#include "ipaddr.h"
 #include <QStringList>
 #include <boost/signals2.hpp>
 #include <map>
@@ -61,7 +61,7 @@ public:
         QString pushInSpec;
         QStringList pushInSubSpecs;
         bool pushInSubConnect;
-        QHostAddress pushInHttpAddr;
+        IpAddr pushInHttpAddr;
         int pushInHttpPort;
         int pushInHttpMaxHeadersSize;
         int pushInHttpMaxBodySize;

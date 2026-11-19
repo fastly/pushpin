@@ -32,7 +32,7 @@ using Signal = boost::signals2::signal<void()>;
 using SignalInt = boost::signals2::signal<void(int)>;
 using Connection = boost::signals2::scoped_connection;
 
-class QHostAddress;
+#include "ipaddr.h"
 
 namespace Jwt {
 class DecodingKey;
@@ -60,8 +60,8 @@ public:
     bool isHttps() const;
     bool isSockJs() const;
     bool trusted() const;
-    QHostAddress peerAddress() const;
-    QHostAddress logicalPeerAddress() const;
+    IpAddr peerAddress() const;
+    IpAddr logicalPeerAddress() const;
     ZhttpRequest::Rid rid() const;
     HttpRequestData requestData() const;
     HttpResponseData responseData() const;

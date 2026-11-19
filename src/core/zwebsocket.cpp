@@ -54,7 +54,7 @@ public:
     InternalState state;
     ZWebSocket::Rid rid;
     CowByteArray toAddress;
-    QHostAddress peerAddress;
+    IpAddr peerAddress;
     CowString connectHost;
     int connectPort;
     bool ignorePolicies;
@@ -929,7 +929,7 @@ ZWebSocket::~ZWebSocket() = default;
 
 ZWebSocket::Rid ZWebSocket::rid() const { return d->rid; }
 
-QHostAddress ZWebSocket::peerAddress() const { return d->peerAddress; }
+IpAddr ZWebSocket::peerAddress() const { return d->peerAddress; }
 
 void ZWebSocket::setConnectHost(const CowString &host) { d->connectHost = host; }
 
