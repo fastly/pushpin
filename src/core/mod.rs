@@ -168,6 +168,11 @@ mod tests {
         unsafe { ffi::defercall_test(out_ex) == 0 }
     }
 
+    fn socketaddr_test(out_ex: &mut TestException) -> bool {
+        // SAFETY: safe to call
+        unsafe { ffi::socketaddr_test(out_ex) == 0 }
+    }
+
     fn tcpstream_test(out_ex: &mut TestException) -> bool {
         // SAFETY: safe to call
         unsafe { ffi::tcpstream_test(out_ex) == 0 }
@@ -221,6 +226,11 @@ mod tests {
     #[test]
     fn defercall() {
         run_cpp(defercall_test);
+    }
+
+    #[test]
+    fn socketaddr() {
+        run_cpp(socketaddr_test);
     }
 
     #[test]
