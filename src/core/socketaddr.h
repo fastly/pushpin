@@ -31,10 +31,21 @@ public:
     SocketAddr() : port_(0), scopeId_(0) {}
 
     // Constructs a SocketAddr from an IP address, port, and optional scope ID.
-    SocketAddr(const IpAddr &addr, uint16_t port, uint32_t scopeId = 0)
-        : port_(port), scopeId_(scopeId) {
+    // If addr is null, port and scopeId are forced to 0.
+    // scopeId is ignored (normalized to 0) for non-IPv6 addresses.
+    SocketAddr(const IpAddr &addr, uint16_t port, uint32_t scopeId = 0) {
         addr_ = addr;
-        addr_.setScopeId(QString());
+        if (addr_.isNull()) {
+            port_ = 0;
+            scopeId_ = 0;
+        } else if (addr_.protocol() == QAbstractSocket::IPv6Protocol) {
+            addr_.setScopeId(QString());
+            port_ = port;
+            scopeId_ = scopeId;
+        } else {
+            port_ = port;
+            scopeId_ = 0;
+        }
     }
 
     bool isNull() const { return addr_.isNull(); }
@@ -50,7 +61,10 @@ public:
     uint32_t scopeId() const { return scopeId_; }
 
     // Returns a string such as "1.2.3.4:80", "[::1]:80", or "[fe80::1%2]:80".
+    // Returns an empty string for a null SocketAddr.
     QString toString() const {
+        if (isNull())
+            return QString();
         if (isIpv6()) {
             QString s = "[" + addr_.toString();
             if (scopeId_ != 0)

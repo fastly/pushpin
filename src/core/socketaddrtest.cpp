@@ -22,6 +22,14 @@ static void null_addr() {
     TEST_ASSERT(a.isNull());
     TEST_ASSERT_EQ(a.port(), (uint16_t)0);
     TEST_ASSERT_EQ(a.scopeId(), (uint32_t)0);
+    TEST_ASSERT(a.toString().isEmpty());
+
+    // Constructing with a null IpAddr must normalize port and scopeId to 0.
+    SocketAddr b(IpAddr(), 80, 2);
+    TEST_ASSERT(b.isNull());
+    TEST_ASSERT_EQ(b.port(), (uint16_t)0);
+    TEST_ASSERT_EQ(b.scopeId(), (uint32_t)0);
+    TEST_ASSERT(b.toString().isEmpty());
 }
 
 static void ipv4() {
@@ -69,6 +77,15 @@ static void scope_stripped_from_addr() {
     TEST_ASSERT(a.addr().scopeId().isEmpty());
 }
 
+static void scope_normalized_for_non_ipv6() {
+    // scopeId must be normalized to 0 for non-IPv6 addresses so that toString()
+    // and operator== remain consistent.
+    SocketAddr a(IpAddr("1.2.3.4"), 80, 5);
+    TEST_ASSERT_EQ(a.scopeId(), (uint32_t)0);
+    TEST_ASSERT_EQ(a.toString(), QString("1.2.3.4:80"));
+    TEST_ASSERT(a == SocketAddr(IpAddr("1.2.3.4"), 80));
+}
+
 static void equality() {
     SocketAddr a(IpAddr("1.2.3.4"), 80);
     SocketAddr b(IpAddr("1.2.3.4"), 80);
@@ -89,6 +106,7 @@ extern "C" int socketaddr_test(ffi::TestException *out_ex) {
     TEST_CATCH(ipv6());
     TEST_CATCH(ipv6_with_scope());
     TEST_CATCH(scope_stripped_from_addr());
+    TEST_CATCH(scope_normalized_for_non_ipv6());
     TEST_CATCH(equality());
 
     return 0;
