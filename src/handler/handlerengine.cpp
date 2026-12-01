@@ -1452,14 +1452,20 @@ public:
                                                                    config.pushInHttpMaxBodySize);
             controlServerConnection = controlHttpServer->requestReady.connect(
                 boost::bind(&Private::controlHttpServer_requestReady, this));
-            if (!controlHttpServer->listen(config.pushInHttpAddr, config.pushInHttpPort)) {
-                log_error("failed to bind http control server: %s:%d",
-                          qPrintable(config.pushInHttpAddr.toString()), config.pushInHttpPort);
+            if (config.pushInHttpPort < 0 || config.pushInHttpPort > 65535) {
+                log_error("invalid http control server port: %d", config.pushInHttpPort);
                 return false;
             }
 
-            log_info("http control server: %s:%d", qPrintable(config.pushInHttpAddr.toString()),
-                     config.pushInHttpPort);
+            SocketAddr listenAddr(config.pushInHttpAddr, (uint16_t)config.pushInHttpPort);
+
+            if (!controlHttpServer->listen(listenAddr)) {
+                log_error("failed to bind http control server: %s",
+                          qPrintable(listenAddr.toString()));
+                return false;
+            }
+
+            log_info("http control server: %s", qPrintable(listenAddr.toString()));
         }
 
         if (inPullValve)

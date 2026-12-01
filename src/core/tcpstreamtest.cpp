@@ -22,9 +22,9 @@
 
 #include "tcpstream.h"
 #include "eventloop.h"
+#include "socketaddr.h"
 #include "tcplistener.h"
 #include "test.h"
-#include <QHostAddress>
 #include <chrono>
 #include <thread>
 
@@ -32,9 +32,9 @@ using namespace std::chrono_literals;
 
 static void runAccept(std::function<void()> loop_wait) {
     TcpListener l;
-    TEST_ASSERT(l.bind(QHostAddress("127.0.0.1"), 0));
+    TEST_ASSERT(l.bind(SocketAddr(IpAddr("127.0.0.1"), 0)));
 
-    auto [addr, port] = l.localAddress();
+    SocketAddr local = l.localAddress();
 
     // Start by assuming operations are possible
     bool streamsReady = true;
@@ -47,7 +47,7 @@ static void runAccept(std::function<void()> loop_wait) {
     streamsReady = false;
 
     TcpStream client;
-    TEST_ASSERT(client.connect(addr, port));
+    TEST_ASSERT(client.connect(local));
 
     // Start by assuming operations are possible
     bool clientWriteReady = true;
@@ -71,9 +71,9 @@ static void runAccept(std::function<void()> loop_wait) {
 
 static void runIo(std::function<void()> loop_wait) {
     TcpListener l;
-    TEST_ASSERT(l.bind(QHostAddress("127.0.0.1"), 0));
+    TEST_ASSERT(l.bind(SocketAddr(IpAddr("127.0.0.1"), 0)));
 
-    auto [addr, port] = l.localAddress();
+    SocketAddr local = l.localAddress();
 
     // Start by assuming operations are possible
     bool streamsReady = true;
@@ -81,7 +81,7 @@ static void runIo(std::function<void()> loop_wait) {
     l.streamsReady.connect([&] { streamsReady = true; });
 
     TcpStream client;
-    TEST_ASSERT(client.connect(addr, port));
+    TEST_ASSERT(client.connect(local));
 
     // Start by assuming operations are possible
     bool clientReadReady = true;

@@ -18,8 +18,8 @@
 #define TCPLISTENER_H
 
 #include "rust/bindings.h"
+#include "socketaddr.h"
 #include "tcpstream.h"
-#include <QHostAddress>
 #include <boost/signals2.hpp>
 #include <memory>
 
@@ -34,8 +34,8 @@ public:
     TcpListener(const TcpListener &) = delete;
     TcpListener &operator=(const TcpListener &) = delete;
 
-    bool bind(const QHostAddress &addr, uint16_t port);
-    std::tuple<QHostAddress, uint16_t> localAddress() const;
+    bool bind(const SocketAddr &addr);
+    SocketAddr localAddress() const;
     std::unique_ptr<TcpStream> accept();
     int errorCondition() const { return errorCondition_; }
 

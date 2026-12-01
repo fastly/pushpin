@@ -24,17 +24,17 @@ TcpListener::TcpListener() : inner_(nullptr), errorCondition_(0) {}
 
 TcpListener::~TcpListener() { reset(); }
 
-bool TcpListener::bind(const QHostAddress &addr, uint16_t port) {
+bool TcpListener::bind(const SocketAddr &addr) {
     reset();
 
-    QHostAddress a = addr;
+    IpAddr a = addr.addr();
     if (a.isNull())
-        a = QHostAddress::Any;
+        a = IpAddr(QHostAddress::Any);
 
     CowByteArray ip = a.toString().toUtf8();
     errorCondition_ = 0;
 
-    inner_ = ffi::tcp_listener_bind(ip.data(), port, &errorCondition_);
+    inner_ = ffi::tcp_listener_bind(ip.data(), addr.port(), &errorCondition_);
     if (!inner_)
         return false;
 
@@ -47,19 +47,19 @@ bool TcpListener::bind(const QHostAddress &addr, uint16_t port) {
     return true;
 }
 
-std::tuple<QHostAddress, uint16_t> TcpListener::localAddress() const {
+SocketAddr TcpListener::localAddress() const {
     assert(inner_);
 
     CowByteArray ip(256, 0);
     size_t ip_size = ip.size();
     uint16_t port;
     if (ffi::tcp_listener_local_addr(inner_, ip.data(), &ip_size, &port) != 0)
-        return {QHostAddress(), 0};
+        return SocketAddr();
 
     ip.resize(ip_size);
-    QHostAddress addr(CowString::fromUtf8(ip).asQString());
+    IpAddr addr(CowString::fromUtf8(ip).asQString());
 
-    return {addr, port};
+    return SocketAddr(addr, port);
 }
 
 std::unique_ptr<TcpStream> TcpListener::accept() {
