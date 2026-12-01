@@ -25,21 +25,25 @@
 #define DEFERRED_H
 
 #include "defercall.h"
-#include "variant.h"
+#include <any>
 #include <boost/signals2.hpp>
 
 class DeferredResult {
 public:
     bool success;
-    Variant value;
+    std::any value;
 
     DeferredResult() : success(false) {}
 
-    DeferredResult(bool _success, const Variant &_value = Variant())
-        : success(_success), value(_value) {}
-};
+    DeferredResult(bool _success, std::any _value = {})
+        : success(_success), value(std::move(_value)) {}
 
-Q_DECLARE_METATYPE(DeferredResult)
+    template <typename T> T get() const {
+        if (auto *p = std::any_cast<T>(&value))
+            return *p;
+        return T{};
+    }
+};
 
 class Deferred {
 public:
@@ -50,7 +54,7 @@ public:
 protected:
     Deferred();
 
-    void setFinished(bool ok, const Variant &value = Variant());
+    void setFinished(bool ok, std::any value = {});
 
 private:
     DeferredResult result_;

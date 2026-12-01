@@ -281,7 +281,7 @@ private:
         deferreds.erase(d);
 
         if (result.success) {
-            QList<DetectRule> rules = result.value.value<DetectRuleList>();
+            QList<DetectRule> rules = result.get<DetectRuleList>();
             log_debug("retrieved %d rules", rules.count());
 
             foreach (const DetectRule &rule, rules) {
@@ -323,7 +323,7 @@ private:
             }
         } else {
             // Log error but keep going
-            log_error("failed to detect session: condition=%d", result.value.toInt());
+            log_error("failed to detect session: condition=%d", result.get<int>());
         }
 
         doFinish();
@@ -333,13 +333,13 @@ private:
         deferreds.erase(d);
 
         if (result.success) {
-            lastIds = result.value.value<LastIds>();
+            lastIds = result.get<LastIds>();
         } else {
-            QByteArray errorCondition = result.value.toByteArray();
+            QByteArray errorCondition = result.get<QByteArray>();
 
             if (errorCondition != "item-not-found") {
                 // Log error but keep going
-                log_error("failed to detect session: condition=%d", result.value.toInt());
+                log_error("failed to detect session: condition=%d", result.get<int>());
             }
         }
 
@@ -1032,7 +1032,7 @@ private:
         deferreds.erase(d);
 
         if (!result.success)
-            log_error("couldn't store detection rules: condition=%d", result.value.toInt());
+            log_error("couldn't store detection rules: condition=%d", result.get<int>());
 
         afterSetRules();
     }
@@ -1041,7 +1041,7 @@ private:
         deferreds.erase(d);
 
         if (!result.success)
-            log_error("couldn't create/update session: condition=%d", result.value.toInt());
+            log_error("couldn't create/update session: condition=%d", result.get<int>());
 
         afterSessionCalls();
     }
@@ -1154,8 +1154,6 @@ public:
     Connection proxyStatConnection;
 
     Private(HandlerEngine *_q) : q(_q) {
-        qRegisterMetaType<DetectRuleList>();
-
         publishLimiter = std::make_unique<RateLimiter>();
         updateLimiter = std::make_unique<RateLimiter>();
         filterLimiter = std::make_shared<RateLimiter>();
@@ -2090,14 +2088,14 @@ private:
         deferreds.erase(d);
 
         if (!result.success)
-            log_error("couldn't update session: condition=%d", result.value.toInt());
+            log_error("couldn't update session: condition=%d", result.get<int>());
     }
 
     void sessionCreateOrUpdate_finished(Deferred *d, const DeferredResult &result) {
         deferreds.erase(d);
 
         if (!result.success)
-            log_error("couldn't create/update session: condition=%d", result.value.toInt());
+            log_error("couldn't create/update session: condition=%d", result.get<int>());
     }
 
     void inspectWorker_finished(InspectWorker *w, [[maybe_unused]] const DeferredResult &result) {

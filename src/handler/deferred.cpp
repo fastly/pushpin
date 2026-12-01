@@ -23,13 +23,11 @@
 
 #include "deferred.h"
 
-#include "variant.h"
-
-Deferred::Deferred() { qRegisterMetaType<DeferredResult>(); }
+Deferred::Deferred() {}
 
 Deferred::~Deferred() {}
 
-void Deferred::setFinished(bool ok, const Variant &value) {
+void Deferred::setFinished(bool ok, std::any value) {
     result_.success = ok;
     result_.value = value;
 
