@@ -71,6 +71,7 @@
 #include "zutil.h"
 #include <algorithm>
 #include <assert.h>
+#include <limits>
 #include <utility>
 
 #define DEFAULT_HWM 101000
@@ -1452,12 +1453,14 @@ public:
                                                                    config.pushInHttpMaxBodySize);
             controlServerConnection = controlHttpServer->requestReady.connect(
                 boost::bind(&Private::controlHttpServer_requestReady, this));
-            if (config.pushInHttpPort < 0 || config.pushInHttpPort > 65535) {
+            if (config.pushInHttpPort < 0 ||
+                config.pushInHttpPort > std::numeric_limits<uint16_t>::max()) {
                 log_error("invalid http control server port: %d", config.pushInHttpPort);
                 return false;
             }
 
-            SocketAddr listenAddr(config.pushInHttpAddr, (uint16_t)config.pushInHttpPort);
+            SocketAddr listenAddr(config.pushInHttpAddr,
+                                  static_cast<uint16_t>(config.pushInHttpPort));
 
             if (!controlHttpServer->listen(listenAddr)) {
                 log_error("failed to bind http control server: %s",
