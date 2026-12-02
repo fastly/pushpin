@@ -49,8 +49,6 @@
 
 using namespace std::chrono_literals;
 
-Q_DECLARE_METATYPE(QList<StatsPacket>);
-
 // NOTE: based on proxysession hardcoded max
 #define PROXY_MAX_ACCEPT_RESPONSE_BODY 100000
 
@@ -551,8 +549,6 @@ public:
     QList<StatsPacket> trackedPackets;
 
     TestState(std::function<void(int)> loop_wait) {
-        qRegisterMetaType<QList<StatsPacket>>();
-
         QDir rootDir(qgetenv("CARGO_MANIFEST_DIR"));
         QDir configDir(rootDir.filePath("src/proxy"));
         QDir outDir(qgetenv("OUT_DIR"));
