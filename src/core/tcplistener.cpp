@@ -29,7 +29,7 @@ bool TcpListener::bind(const SocketAddr &addr) {
 
     IpAddr a = addr.addr();
     if (a.isNull())
-        a = IpAddr(IpAddr::Any);
+        a = IpAddr(QHostAddress::Any);
 
     CowByteArray ip = a.toString().toUtf8();
     errorCondition_ = 0;
