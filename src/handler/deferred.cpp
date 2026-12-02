@@ -29,7 +29,7 @@ Deferred::~Deferred() {}
 
 void Deferred::setFinished(bool ok, std::any value) {
     result_.success = ok;
-    result_.value = value;
+    result_.value = std::move(value);
 
     deferCall_.defer([=] { doFinish(); });
 }

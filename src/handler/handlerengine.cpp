@@ -339,7 +339,7 @@ private:
 
             if (errorCondition != "item-not-found") {
                 // Log error but keep going
-                log_error("failed to detect session: condition=%d", result.get<int>());
+                log_error("failed to detect session: condition=%s", errorCondition.constData());
             }
         }
 

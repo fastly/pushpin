@@ -63,7 +63,7 @@ private:
         if (req->success()) {
             setFinished(true);
         } else {
-            setFinished(false, (int)req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -142,7 +142,7 @@ private:
 
             setFinished(true, rules);
         } else {
-            setFinished(false, (int)req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -177,7 +177,7 @@ private:
         if (req->success()) {
             setFinished(true);
         } else {
-            setFinished(false, (int)req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -220,7 +220,7 @@ private:
         if (req->success()) {
             setFinished(true);
         } else {
-            setFinished(false, (int)req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -263,7 +263,7 @@ private:
 
             setFinished(true, out);
         } else {
-            setFinished(false, (int)req->errorCondition());
+            setFinished(false, req->errorConditionString().asQByteArray());
         }
     }
 };

@@ -27,6 +27,7 @@
 #include "defercall.h"
 #include <any>
 #include <boost/signals2.hpp>
+#include <utility>
 
 class DeferredResult {
 public:

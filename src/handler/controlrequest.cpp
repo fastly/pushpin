@@ -72,7 +72,7 @@ private:
 
             setFinished(true, out);
         } else {
-            setFinished(false, (int)req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
