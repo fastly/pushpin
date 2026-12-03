@@ -63,7 +63,7 @@ private:
         if (req->success()) {
             setFinished(true);
         } else {
-            setFinished(false, req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -140,9 +140,9 @@ private:
                 rules += rule;
             }
 
-            setFinished(true, Variant::fromValue<DetectRuleList>(rules));
+            setFinished(true, rules);
         } else {
-            setFinished(false, req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -177,7 +177,7 @@ private:
         if (req->success()) {
             setFinished(true);
         } else {
-            setFinished(false, req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -220,7 +220,7 @@ private:
         if (req->success()) {
             setFinished(true);
         } else {
-            setFinished(false, req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
@@ -261,9 +261,9 @@ private:
                 out.insert(it.key(), QString::fromUtf8(i.toByteArray()));
             }
 
-            setFinished(true, Variant::fromValue<LastIds>(out));
+            setFinished(true, out);
         } else {
-            setFinished(false, req->errorCondition());
+            setFinished(false, req->errorConditionString().asQByteArray());
         }
     }
 };

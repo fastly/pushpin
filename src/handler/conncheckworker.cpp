@@ -87,7 +87,7 @@ void ConnCheckWorker::doFinish() {
 
 void ConnCheckWorker::proxyConnCheck_finished(const DeferredResult &result) {
     if (result.success) {
-        CidSet found = result.value.value<CidSet>();
+        CidSet found = result.get<CidSet>();
 
         for (const QString &cid : std::as_const(found))
             missing_.remove(cid);

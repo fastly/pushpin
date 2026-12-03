@@ -70,9 +70,9 @@ private:
                 out += QString::fromUtf8(vcid.toByteArray());
             }
 
-            setFinished(true, Variant::fromValue<CidSet>(out));
+            setFinished(true, out);
         } else {
-            setFinished(false, req->errorCondition());
+            setFinished(false, static_cast<int>(req->errorCondition()));
         }
     }
 };
