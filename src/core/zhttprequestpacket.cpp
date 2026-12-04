@@ -395,13 +395,12 @@ bool ZhttpRequestPacket::fromVariant(const Variant &in) {
 
     userData = obj.value("user-data");
 
-    peerAddress = QHostAddress();
+    peerAddress = IpAddr();
     if (obj.contains("peer-address")) {
         if (typeId(obj["peer-address"]) != VariantType::ByteArray)
             return false;
 
-        peerAddress =
-            QHostAddress(CowString::fromUtf8(obj["peer-address"].toByteArray()).asQString());
+        peerAddress = IpAddr(CowString::fromUtf8(obj["peer-address"].toByteArray()).asQString());
     }
 
     peerPort = -1;
