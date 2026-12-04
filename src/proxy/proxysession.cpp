@@ -28,6 +28,7 @@
 #include "bufferlist.h"
 #include "cowurl.h"
 #include "inspectdata.h"
+#include "ipaddr.h"
 #include "jwt.h"
 #include "log.h"
 #include "packet/httprequestdata.h"
@@ -44,7 +45,6 @@
 #include "zhttpmanager.h"
 #include "zhttprequest.h"
 #include "zroutes.h"
-#include <QHostAddress>
 #include <QSet>
 #include <assert.h>
 #include <utility>
@@ -300,7 +300,7 @@ public:
             }
 
             trustedClient = rs->trusted();
-            QHostAddress clientAddress = rs->request()->peerAddress();
+            IpAddr clientAddress = rs->request()->peerAddress();
 
             ProxyUtil::manipulateRequestHeaders(
                 "proxysession", q, &requestData, trustedClient, route, sigIss, sigKey,

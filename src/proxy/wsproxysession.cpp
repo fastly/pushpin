@@ -28,6 +28,7 @@
 #include "datetime.h"
 #include "defercall.h"
 #include "inspectdata.h"
+#include "ipaddr.h"
 #include "jwt.h"
 #include "log.h"
 #include "packet/httprequestdata.h"
@@ -43,7 +44,6 @@
 #include "zhttpmanager.h"
 #include "zroutes.h"
 #include "zwebsocket.h"
-#include <QHostAddress>
 #include <QRandomGenerator>
 #include <assert.h>
 #include <optional>
@@ -245,7 +245,7 @@ public:
     QByteArray cdnLoop;
     HttpRequestData requestData;
     bool trustedClient;
-    QHostAddress logicalClientAddress;
+    IpAddr logicalClientAddress;
     QByteArray sigIss;
     Jwt::EncodingKey sigKey;
     std::unique_ptr<WebSocket> inSock;
@@ -256,7 +256,7 @@ public:
     QByteArray channelPrefix;
     QList<DomainMap::Target> targets;
     DomainMap::Target target;
-    QHostAddress clientAddress;
+    IpAddr clientAddress;
     bool acceptGripMessages;
     QByteArray messagePrefix;
     bool detached;
@@ -1053,7 +1053,7 @@ WsProxySession::WsProxySession(ZRoutes *zroutes, ConnectionManager *connectionMa
 
 WsProxySession::~WsProxySession() { delete d; }
 
-QHostAddress WsProxySession::logicalClientAddress() const { return d->logicalClientAddress; }
+IpAddr WsProxySession::logicalClientAddress() const { return d->logicalClientAddress; }
 
 QByteArray WsProxySession::statsRoute() const { return d->route.statsRoute(); }
 

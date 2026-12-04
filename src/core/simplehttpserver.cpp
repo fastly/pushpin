@@ -441,12 +441,12 @@ public:
         return (accepting.count() + pending.count() + active.count() < connectionsMax);
     }
 
-    bool listen(const QHostAddress &addr, int port) {
+    bool listen(const SocketAddr &addr) {
         assert(!listener);
 
         TcpListener *l = new TcpListener;
         l->streamsReady.connect(boost::bind(&SimpleHttpServerPrivate::listener_streamsReady, this));
-        if (!l->bind(addr, port)) {
+        if (!l->bind(addr)) {
             delete l;
 
             return false;
@@ -547,7 +547,7 @@ SimpleHttpServer::SimpleHttpServer(int connectionsMax, int headersSizeMax, int b
 
 SimpleHttpServer::~SimpleHttpServer() { delete d; }
 
-bool SimpleHttpServer::listen(const QHostAddress &addr, int port) { return d->listen(addr, port); }
+bool SimpleHttpServer::listen(const SocketAddr &addr) { return d->listen(addr); }
 
 bool SimpleHttpServer::listenLocal(const CowString &name) { return d->listenLocal(name); }
 

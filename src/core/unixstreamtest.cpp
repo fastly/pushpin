@@ -24,7 +24,6 @@
 #include "eventloop.h"
 #include "test.h"
 #include "unixlistener.h"
-#include <QHostAddress>
 #include <chrono>
 #include <thread>
 

@@ -26,11 +26,11 @@
 
 #include "cowbytearray.h"
 #include "cowstring.h"
+#include "ipaddr.h"
 #include "log.h"
 #include "packet/httprequestdata.h"
 #include "packet/httpresponsedata.h"
 #include "variant.h"
-#include <QHostAddress>
 
 namespace LogUtil {
 
@@ -48,7 +48,7 @@ public:
     bool targetOverHttp;
     bool retry;
     void *sharedBy;
-    QHostAddress fromAddress;
+    IpAddr fromAddress;
 
     RequestData()
         : logLevel(-1),
