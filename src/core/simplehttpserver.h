@@ -26,7 +26,7 @@
 
 #include "cowbytearray.h"
 #include "cowstring.h"
-#include <QHostAddress>
+#include "socketaddr.h"
 #include <boost/signals2.hpp>
 #include <map>
 
@@ -69,7 +69,7 @@ public:
     SimpleHttpServer(int connectionsMax, int headersSizeMax, int bodySizeMax);
     ~SimpleHttpServer();
 
-    bool listen(const QHostAddress &addr, int port);
+    bool listen(const SocketAddr &addr);
     bool listenLocal(const CowString &name);
     SimpleHttpRequest *takeNext();
 

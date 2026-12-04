@@ -65,7 +65,7 @@ public:
     ZhttpRequest::Rid rid;
     bool doReq;
     CowByteArray toAddress;
-    QHostAddress peerAddress;
+    IpAddr peerAddress;
     CowString connectHost;
     int connectPort;
     bool ignorePolicies;
@@ -1049,7 +1049,7 @@ ZhttpRequest::Rid ZhttpRequest::rid() const { return d->rid; }
 
 Variant ZhttpRequest::passthroughData() const { return d->passthrough; }
 
-QHostAddress ZhttpRequest::peerAddress() const { return d->peerAddress; }
+IpAddr ZhttpRequest::peerAddress() const { return d->peerAddress; }
 
 void ZhttpRequest::setConnectHost(const CowString &host) { d->connectHost = host; }
 

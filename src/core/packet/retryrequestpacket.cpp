@@ -182,7 +182,7 @@ bool RetryRequestPacket::fromVariant(const Variant &in) {
             if (typeId(vrequest["peer-address"]) != VariantType::ByteArray)
                 return false;
 
-            r.peerAddress = QHostAddress(QString::fromUtf8(vrequest["peer-address"].toByteArray()));
+            r.peerAddress = IpAddr(QString::fromUtf8(vrequest["peer-address"].toByteArray()));
         }
 
         if (vrequest.contains("debug")) {

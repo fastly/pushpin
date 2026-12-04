@@ -250,7 +250,7 @@ int handler_init(const HandlerCliArgs *argsFfi, const HandlerSettings &s) {
         return 1;
     }
 
-    if (!push_in_http_addr.isEmpty() && QHostAddress(push_in_http_addr).isNull()) {
+    if (!push_in_http_addr.isEmpty() && IpAddr(push_in_http_addr).isNull()) {
         log_error("invalid push_in_http_addr: %s", qPrintable(push_in_http_addr));
         return 1;
     }
@@ -295,7 +295,7 @@ int handler_init(const HandlerCliArgs *argsFfi, const HandlerSettings &s) {
     config.pushInSubConnect = s.push_in_sub_connect;
     if (!services.contains("api")) {
         // Only serve the API here if the api component is not enabled
-        config.pushInHttpAddr = QHostAddress(push_in_http_addr);
+        config.pushInHttpAddr = IpAddr(push_in_http_addr);
         config.pushInHttpPort = push_in_http_port;
     }
     config.pushInHttpMaxHeadersSize = s.push_in_http_max_headers_size;

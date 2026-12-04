@@ -52,7 +52,7 @@ public:
                    WsControlManager *wsControlManager = 0);
     ~WsProxySession();
 
-    QHostAddress logicalClientAddress() const;
+    IpAddr logicalClientAddress() const;
     QByteArray statsRoute() const;
     QByteArray cid() const;
 

@@ -31,6 +31,7 @@
 #include "defercall.h"
 #include "inspectdata.h"
 #include "inspectrequest.h"
+#include "ipaddr.h"
 #include "json.h"
 #include "layertracker.h"
 #include "log.h"
@@ -46,7 +47,6 @@
 #include "zhttpmanager.h"
 #include "zrpcchecker.h"
 #include "zrpcmanager.h"
-#include <QHostAddress>
 #include <assert.h>
 
 #define MAX_SHARED_REQUEST_BODY 100000
@@ -153,8 +153,8 @@ public:
     HttpRequestData requestData;
     Jwt::DecodingKey defaultUpstreamKey;
     bool trusted;
-    QHostAddress peerAddress;
-    QHostAddress logicalPeerAddress;
+    IpAddr peerAddress;
+    IpAddr logicalPeerAddress;
     DomainMap::Entry route;
     bool debug;
     bool autoCrossOrigin;
@@ -1078,9 +1078,9 @@ bool RequestSession::isSockJs() const { return d->isSockJs; };
 
 bool RequestSession::trusted() const { return d->trusted; }
 
-QHostAddress RequestSession::peerAddress() const { return d->peerAddress; }
+IpAddr RequestSession::peerAddress() const { return d->peerAddress; }
 
-QHostAddress RequestSession::logicalPeerAddress() const { return d->logicalPeerAddress; }
+IpAddr RequestSession::logicalPeerAddress() const { return d->logicalPeerAddress; }
 
 ZhttpRequest::Rid RequestSession::rid() const { return d->rid; }
 
