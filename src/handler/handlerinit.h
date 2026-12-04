@@ -23,7 +23,7 @@ namespace ffi {
 
 struct HandlerCliArgs;
 
-int handler_init(const HandlerCliArgs *args);
+int handler_init(const HandlerCliArgs &args);
 
 } // namespace ffi
 

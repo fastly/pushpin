@@ -14,15 +14,23 @@
  * limitations under the License.
  */
 
+use crate::handler::cliargs::ffi::HandlerCliArgs;
+use cxx::{type_id, ExternType};
+
+// The C++ side gets the definition from cbindgen's header
+unsafe impl ExternType for HandlerCliArgs {
+    type Id = type_id!("ffi::HandlerCliArgs");
+    type Kind = cxx::kind::Opaque;
+}
+
 /// cbindgen:ignore
-#[allow(clippy::missing_safety_doc)]
 #[cxx::bridge(namespace = "ffi")]
 pub mod ffi {
     unsafe extern "C++" {
         include!("pushpin/src/handler/handlerinit.h");
 
-        type HandlerCliArgs;
+        type HandlerCliArgs = crate::handler::cliargs::ffi::HandlerCliArgs;
 
-        unsafe fn handler_init(args: *const HandlerCliArgs) -> i32;
+        fn handler_init(args: &HandlerCliArgs) -> i32;
     }
 }
