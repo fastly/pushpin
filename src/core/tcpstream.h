@@ -19,11 +19,10 @@
 
 #include "readwrite.h"
 #include "rust/bindings.h"
+#include "socketaddr.h"
 #include <boost/signals2.hpp>
 #include <memory>
 #include <variant>
-
-class QHostAddress;
 
 class SocketNotifier;
 
@@ -37,7 +36,7 @@ public:
     TcpStream &operator=(const TcpStream &) = delete;
 
     // Returns true if connection starting, false on error
-    bool connect(const QHostAddress &addr, uint16_t port);
+    bool connect(const SocketAddr &addr);
 
     // Returns true if connected, false on error. If errorCondition() returns ENOTCONN, then it is
     // not fatal and the socket is still connecting

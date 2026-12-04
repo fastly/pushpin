@@ -48,7 +48,7 @@ public:
     class ServerState {
     public:
         Rid rid;
-        QHostAddress peerAddress;
+        IpAddr peerAddress;
         CowString requestMethod;
         CowUrl requestUri;
         HttpHeaders requestHeaders;
@@ -80,7 +80,7 @@ public:
 
     // Reimplemented
 
-    virtual QHostAddress peerAddress() const;
+    virtual IpAddr peerAddress() const;
 
     virtual void setConnectHost(const CowString &host);
     virtual void setConnectPort(int port);

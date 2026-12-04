@@ -16,8 +16,8 @@
 
 #include "tcpstream.h"
 
+#include "socketaddr.h"
 #include "socketnotifier.h"
-#include <QHostAddress>
 #include <assert.h>
 
 #define DEFAULT_READ_SIZE 16384
@@ -33,13 +33,13 @@ TcpStream::TcpStream(ffi::TcpStream *inner)
 
 TcpStream::~TcpStream() { reset(); }
 
-bool TcpStream::connect(const QHostAddress &addr, uint16_t port) {
+bool TcpStream::connect(const SocketAddr &addr) {
     reset();
 
-    CowByteArray ip = addr.toString().toUtf8();
+    CowByteArray ip = addr.addr().toString().toUtf8();
     errorCondition_ = 0;
 
-    inner_ = ffi::tcp_stream_connect(ip.data(), port, &errorCondition_);
+    inner_ = ffi::tcp_stream_connect(ip.data(), addr.port(), &errorCondition_);
     if (!inner_)
         return false;
 

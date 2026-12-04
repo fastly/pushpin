@@ -25,10 +25,10 @@
 
 #include "cowurl.h"
 #include "domainmap.h"
+#include "ipaddr.h"
 #include "packet/httprequestdata.h"
 #include "xffrule.h"
 #include <QByteArray>
-#include <QHostAddress>
 #include <QList>
 
 namespace Jwt {
@@ -50,8 +50,8 @@ void manipulateRequestHeaders(const char *logprefix, void *object, HttpRequestDa
                               bool useXForwardedProtocol, const XffRule &xffTrustedRule,
                               const XffRule &xffRule, const QList<QByteArray> &origHeadersNeedMark,
                               bool acceptPushpinRoute, const QByteArray &cdnLoop,
-                              const QHostAddress &peerAddress, const InspectData &idata,
-                              bool gripEnabled, bool intReq);
+                              const IpAddr &peerAddress, const InspectData &idata, bool gripEnabled,
+                              bool intReq);
 
 void applyHost(CowUrl *url, const QString &host);
 
@@ -61,8 +61,8 @@ void applyGripSig(const char *logprefix, void *object, HttpHeaders *headers,
 
 QString targetToString(const DomainMap::Target &target);
 
-QHostAddress getLogicalAddress(const HttpHeaders &headers, const XffRule &xffRule,
-                               const QHostAddress &peerAddress);
+IpAddr getLogicalAddress(const HttpHeaders &headers, const XffRule &xffRule,
+                         const IpAddr &peerAddress);
 
 } // namespace ProxyUtil
 

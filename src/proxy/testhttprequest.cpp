@@ -122,9 +122,9 @@ TestHttpRequest::TestHttpRequest() { d = new Private(this); }
 
 TestHttpRequest::~TestHttpRequest() { delete d; }
 
-QHostAddress TestHttpRequest::peerAddress() const {
+IpAddr TestHttpRequest::peerAddress() const {
     // This class is client only
-    return QHostAddress();
+    return IpAddr();
 }
 
 void TestHttpRequest::setConnectHost([[maybe_unused]] const CowString &host) {}

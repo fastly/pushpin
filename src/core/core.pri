@@ -77,6 +77,8 @@ HEADERS += \
 	$$PWD/event.h \
 	$$PWD/eventloop.h \
 	$$PWD/readwrite.h \
+	$$PWD/ipaddr.h \
+	$$PWD/socketaddr.h \
 	$$PWD/tcplistener.h \
 	$$PWD/tcpstream.h \
 	$$PWD/unixlistener.h \

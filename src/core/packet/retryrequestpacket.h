@@ -25,8 +25,8 @@
 #define RETRYREQUESTPACKET_H
 
 #include "httprequestdata.h"
+#include "ipaddr.h"
 #include "variant.h"
-#include <QHostAddress>
 #include <utility>
 
 class RetryRequestPacket {
@@ -37,7 +37,7 @@ public:
     public:
         Rid rid;
         bool https;
-        QHostAddress peerAddress;
+        IpAddr peerAddress;
         bool debug;
         bool autoCrossOrigin;
         CowByteArray jsonpCallback;

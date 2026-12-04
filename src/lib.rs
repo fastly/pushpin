@@ -158,6 +158,7 @@ pub mod ffi {
         pub fn jwt_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn timer_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn defercall_test(out_ex: *mut TestException) -> libc::c_int;
+        pub fn socketaddr_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn tcpstream_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn unixstream_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn eventloop_test(out_ex: *mut TestException) -> libc::c_int;

@@ -23,11 +23,11 @@
 #ifndef LISTENPORT_H
 #define LISTENPORT_H
 
-#include <QHostAddress>
+#include "ipaddr.h"
 
 class ListenPort {
 public:
-    QHostAddress addr;
+    IpAddr addr;
     int port;
     bool ssl;
     QString localPath;
@@ -37,9 +37,8 @@ public:
 
     ListenPort() : port(-1), ssl(false), mode(-1) {}
 
-    ListenPort(const QHostAddress &_addr, int _port, bool _ssl,
-               const QString &_localPath = QString(), int _mode = -1,
-               const QString &_user = QString(), const QString &_group = QString())
+    ListenPort(const IpAddr &_addr, int _port, bool _ssl, const QString &_localPath = QString(),
+               int _mode = -1, const QString &_user = QString(), const QString &_group = QString())
         : addr(_addr),
           port(_port),
           ssl(_ssl),
