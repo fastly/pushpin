@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023-2025 Fastly, Inc.
+ * Copyright (C) 2023-2026 Fastly, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,9 +15,12 @@
  */
 
 use clap::Parser;
+use log::{debug, error, LevelFilter};
+use pushpin::core::log::{ensure_init_simple_logger, get_simple_logger};
 use pushpin::handler::cliargs::ffi::HandlerCliArgs;
 use pushpin::handler::cliargs::{destroy_handler_cli_args, CliArgs};
 use pushpin::import_cpp;
+use std::fs::OpenOptions;
 use std::process::ExitCode;
 
 import_cpp! {
@@ -26,6 +29,42 @@ import_cpp! {
 
 fn main() -> ExitCode {
     let cli_args = CliArgs::parse().verify();
+
+    let (output_file, file_error) = match cli_args.log_file.as_deref().filter(|f| !f.is_empty()) {
+        Some(f) => match OpenOptions::new().create(true).append(true).open(f) {
+            Ok(file) => (Some(file), None),
+            Err(e) => (None, Some((f, e))),
+        },
+        None => (None, None),
+    };
+
+    ensure_init_simple_logger(output_file, false);
+
+    // Allow all log levels globally so individual loggers can limit as they choose
+    log::set_max_level(LevelFilter::Trace);
+
+    let logger = get_simple_logger();
+
+    log::set_logger(logger).unwrap();
+
+    let level = match cli_args.log_level {
+        0 => LevelFilter::Error,
+        1 => LevelFilter::Warn,
+        2 => LevelFilter::Info,
+        3 => LevelFilter::Debug,
+        4..=u32::MAX => LevelFilter::Trace,
+    };
+
+    logger.set_max_level(level);
+
+    // Log any file opening error after initializing the logger
+    if let Some((f, e)) = file_error {
+        error!("failed to open log file {f}: {e}");
+        return ExitCode::from(1);
+    }
+
+    debug!("starting...");
+
     let cli_args_ffi = cli_args.to_ffi();
 
     let exit_code = unsafe { handler_init(&cli_args_ffi) };
