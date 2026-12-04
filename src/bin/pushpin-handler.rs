@@ -15,14 +15,13 @@
  */
 
 use clap::Parser;
-use log::debug;
-use pushpin::core::log::ffi::{log_init, log_set_level};
+use log::{debug, error, LevelFilter};
+use pushpin::core::log::{ensure_init_simple_logger, get_simple_logger};
 use pushpin::handler::cliargs::ffi::HandlerCliArgs;
 use pushpin::handler::cliargs::{destroy_handler_cli_args, CliArgs};
 use pushpin::import_cpp;
-use std::ffi::CString;
+use std::fs::OpenOptions;
 use std::process::ExitCode;
-use std::ptr;
 
 import_cpp! {
     fn handler_init(args: *const HandlerCliArgs) -> libc::c_int;
@@ -31,18 +30,38 @@ import_cpp! {
 fn main() -> ExitCode {
     let cli_args = CliArgs::parse().verify();
 
-    let log_file = cli_args
-        .log_file
-        .as_deref()
-        .filter(|f| !f.is_empty())
-        .map(|f| CString::new(f).unwrap());
+    let (output_file, file_error) = match cli_args.log_file.as_deref().filter(|f| !f.is_empty()) {
+        Some(f) => match OpenOptions::new().create(true).append(true).open(f) {
+            Ok(file) => (Some(file), None),
+            Err(e) => (None, Some((f, e))),
+        },
+        None => (None, None),
+    };
 
-    // SAFETY: the pointer is either null or a valid C string
-    if unsafe { log_init(log_file.as_ref().map_or(ptr::null(), |f| f.as_ptr())) } != 0 {
+    ensure_init_simple_logger(output_file, false);
+
+    // Allow all log levels globally so individual loggers can limit as they choose
+    log::set_max_level(LevelFilter::Trace);
+
+    let logger = get_simple_logger();
+
+    log::set_logger(logger).unwrap();
+
+    let level = match cli_args.log_level {
+        0 => LevelFilter::Error,
+        1 => LevelFilter::Warn,
+        2 => LevelFilter::Info,
+        3 => LevelFilter::Debug,
+        4..=u32::MAX => LevelFilter::Trace,
+    };
+
+    logger.set_max_level(level);
+
+    // Log any file opening error after initializing the logger
+    if let Some((f, e)) = file_error {
+        error!("failed to open log file {f}: {e}");
         return ExitCode::from(1);
     }
-
-    log_set_level(cli_args.log_level as i32);
 
     debug!("starting...");
 
