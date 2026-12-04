@@ -15,14 +15,21 @@
  */
 
 use crate::core::settings::{CommonSettings, Settings, SettingsError};
+use crate::handler::cliargs::ffi::HandlerCliArgs;
+use cxx::{type_id, ExternType};
 use std::convert::TryFrom;
 
 const DEFAULT_HTTP_MAX_HEADERS_SIZE: i32 = 10000;
 const DEFAULT_HTTP_MAX_BODY_SIZE: i32 = 1000000;
 const UNSET: i32 = -1;
 
+// The C++ side gets the definition from cbindgen's header
+unsafe impl ExternType for HandlerCliArgs {
+    type Id = type_id!("ffi::HandlerCliArgs");
+    type Kind = cxx::kind::Opaque;
+}
+
 /// cbindgen:ignore
-#[allow(clippy::missing_safety_doc)]
 #[cxx::bridge(namespace = "ffi")]
 pub mod ffi {
     // -1 or empty means unset
@@ -61,9 +68,9 @@ pub mod ffi {
     unsafe extern "C++" {
         include!("pushpin/src/handler/handlerinit.h");
 
-        type HandlerCliArgs;
+        type HandlerCliArgs = crate::handler::cliargs::ffi::HandlerCliArgs;
 
-        unsafe fn handler_init(args: *const HandlerCliArgs, settings: &HandlerSettings) -> i32;
+        fn handler_init(args: &HandlerCliArgs, settings: &HandlerSettings) -> i32;
     }
 }
 
