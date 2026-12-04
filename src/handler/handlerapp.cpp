@@ -131,8 +131,8 @@ static int runLoop(const QString &logFile, const HandlerEngine::Configuration &c
 
 namespace ffi {
 
-int handler_init(const HandlerCliArgs *argsFfi, const HandlerSettings &s) {
-    HandlerArgsData args(argsFfi);
+int handler_init(const HandlerCliArgs &argsFfi, const HandlerSettings &s) {
+    HandlerArgsData args(&argsFfi);
 
     std::unique_ptr<::DebugLogger> debugLogger;
 

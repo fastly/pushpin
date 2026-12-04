@@ -98,12 +98,7 @@ fn main() -> ExitCode {
 
     let cli_args_ffi = cli_args.to_ffi();
 
-    let exit_code = unsafe {
-        ffi::handler_init(
-            &cli_args_ffi as *const _ as *const ffi::HandlerCliArgs,
-            &settings,
-        )
-    };
+    let exit_code = ffi::handler_init(&cli_args_ffi, &settings);
 
     // Clean up the allocated memory
     unsafe { destroy_handler_cli_args(cli_args_ffi) };
