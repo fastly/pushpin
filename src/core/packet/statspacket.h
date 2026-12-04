@@ -25,8 +25,8 @@
 #define STATSPACKET_H
 
 #include "cowbytearray.h"
+#include "ipaddr.h"
 #include "variant.h"
-#include <QHostAddress>
 
 class StatsPacket {
 public:
@@ -51,7 +51,7 @@ public:
     int count;                      // Activity, message
     CowByteArray connectionId;      // Connected, disconnected
     ConnectionType connectionType;  // Connected
-    QHostAddress peerAddress;       // Connected
+    IpAddr peerAddress;             // Connected
     bool ssl;                       // Connected
     int ttl;                        // Connected, subscribed, connections max
     CowByteArray mode;              // Subscribed, unsubscribed

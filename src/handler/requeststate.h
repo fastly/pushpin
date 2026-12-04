@@ -24,10 +24,10 @@
 #ifndef REQUESTSTATE_H
 #define REQUESTSTATE_H
 
+#include "ipaddr.h"
 #include "variant.h"
 #include "zhttprequest.h"
 #include <QByteArray>
-#include <QHostAddress>
 
 class RequestState {
 public:
@@ -37,8 +37,8 @@ public:
     int outSeq;
     int outCredits;
     bool routerResp;
-    QHostAddress peerAddress;
-    QHostAddress logicalPeerAddress;
+    IpAddr peerAddress;
+    IpAddr logicalPeerAddress;
     bool isHttps;
     bool debug;
     bool isRetry;

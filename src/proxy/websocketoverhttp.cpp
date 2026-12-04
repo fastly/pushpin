@@ -934,9 +934,9 @@ void WebSocketOverHttp::clearDisconnectManager() {
 
 void WebSocketOverHttp::sendDisconnect() { d->sendDisconnect(); }
 
-QHostAddress WebSocketOverHttp::peerAddress() const {
+IpAddr WebSocketOverHttp::peerAddress() const {
     // This class is client only
-    return QHostAddress();
+    return IpAddr();
 }
 
 void WebSocketOverHttp::setConnectHost(const CowString &host) { d->connectHost = host; }

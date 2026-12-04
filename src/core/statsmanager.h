@@ -32,7 +32,7 @@
 #include <cstddef>
 #include <memory>
 
-class QHostAddress;
+#include "ipaddr.h"
 
 /// Collects and reports statistics via ZeroMQ (internal) and Prometheus (external) on:
 /// - Connections
@@ -93,8 +93,7 @@ public:
                     uint32_t count = 1, int blocks = -1);
 
     void addConnection(const CowByteArray &id, const CowByteArray &routeId, ConnectionType type,
-                       const QHostAddress &peerAddress, bool ssl, bool quiet,
-                       int reportOffset = -1);
+                       const IpAddr &peerAddress, bool ssl, bool quiet, int reportOffset = -1);
     int removeConnection(const CowByteArray &id, bool linger,
                          const CowByteArray &source = CowByteArray()); // Return unreported time
 

@@ -125,9 +125,9 @@ TestWebSocket::TestWebSocket() { d = new Private(this); }
 
 TestWebSocket::~TestWebSocket() { delete d; }
 
-QHostAddress TestWebSocket::peerAddress() const {
+IpAddr TestWebSocket::peerAddress() const {
     // This class is client only
-    return QHostAddress();
+    return IpAddr();
 }
 
 void TestWebSocket::setConnectHost([[maybe_unused]] const CowString &host) {}

@@ -24,7 +24,7 @@
 #define M2REQUESTPACKET_H
 
 #include "httpheaders.h"
-#include <QHostAddress>
+#include "ipaddr.h"
 
 class M2RequestPacket {
 public:
@@ -41,7 +41,7 @@ public:
 
     Type type;
 
-    QHostAddress remoteAddress;
+    IpAddr remoteAddress;
     QByteArray scheme;
     QByteArray version;
     QString method;

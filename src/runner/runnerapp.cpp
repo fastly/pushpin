@@ -69,17 +69,17 @@ static bool ensureDir(const QString &path) {
     return QDir().mkpath(dir.absolutePath());
 }
 
-static std::pair<QHostAddress, int> parsePort(const QString &s) {
+static std::pair<IpAddr, int> parsePort(const QString &s) {
     // If the string doesn't contain a colon character, assume it's a port number by itself
     if (!s.contains(':'))
-        return std::pair<QHostAddress, int>(QHostAddress(), s.toInt());
+        return std::pair<IpAddr, int>(IpAddr(), s.toInt());
 
     // Otherwise, assume it's an address:port combination
 
     // Parse with CowUrl in order to support bracketed IPv6 notation
     CowUrl url("http://" + s);
 
-    return std::pair<QHostAddress, int>(QHostAddress(url.host().asQString()), url.port());
+    return std::pair<IpAddr, int>(IpAddr(url.host().asQString()), url.port());
 }
 
 QMap<QString, int> parseLogLevel(const QStringList &parts, QString *errorMessage) {
@@ -138,7 +138,7 @@ public:
     QString logFile;
     QMap<QString, int> logLevels;
     bool mergeOutput;
-    std::pair<QHostAddress, int> port;
+    std::pair<IpAddr, int> port;
     int id;
     QStringList routeLines;
 
@@ -472,7 +472,7 @@ public:
             ports += ListenPort(args.port.first, args.port.second, false);
         } else {
             for (const QString &httpPortStr : std::as_const(httpPortStrs)) {
-                std::pair<QHostAddress, int> p = parsePort(httpPortStr);
+                std::pair<IpAddr, int> p = parsePort(httpPortStr);
                 if (p.second < 0) {
                     log_error("invalid http port: %s", qPrintable(httpPortStr));
                     q->quit(1);
@@ -483,7 +483,7 @@ public:
             }
 
             for (const QString &httpsPortStr : std::as_const(httpsPortStrs)) {
-                std::pair<QHostAddress, int> p = parsePort(httpsPortStr);
+                std::pair<IpAddr, int> p = parsePort(httpsPortStr);
                 if (p.second < 1) {
                     log_error("invalid https port: %s", qPrintable(httpsPortStr));
                     q->quit(1);
@@ -518,8 +518,7 @@ public:
                 QString user = query.queryItemValue("user").asQString();
                 QString group = query.queryItemValue("group").asQString();
 
-                ports +=
-                    ListenPort(QHostAddress(), 0, true, path.path().asQString(), mode, user, group);
+                ports += ListenPort(IpAddr(), 0, true, path.path().asQString(), mode, user, group);
             }
         }
 
@@ -529,7 +528,7 @@ public:
             return;
         }
 
-        if (!push_in_http_addr.isEmpty() && QHostAddress(push_in_http_addr).isNull()) {
+        if (!push_in_http_addr.isEmpty() && IpAddr(push_in_http_addr).isNull()) {
             log_error("invalid push_in_http_addr: %s", qPrintable(push_in_http_addr));
             q->quit(1);
             return;
@@ -650,7 +649,7 @@ public:
             QList<ListenPort> apiPorts;
 
             if (push_in_http_port > 0)
-                apiPorts += ListenPort(QHostAddress(push_in_http_addr), push_in_http_port, false);
+                apiPorts += ListenPort(IpAddr(push_in_http_addr), push_in_http_port, false);
 
             services +=
                 new ApiService(apiBin, runDir, !args.mergeOutput ? logDir : QString(), filePrefix,

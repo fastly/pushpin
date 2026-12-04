@@ -76,8 +76,8 @@ void manipulateRequestHeaders(const char *logprefix, void *object, HttpRequestDa
                               bool useXForwardedProtocol, const XffRule &xffTrustedRule,
                               const XffRule &xffRule, const QList<QByteArray> &origHeadersNeedMark,
                               bool acceptPushpinRoute, const QByteArray &cdnLoop,
-                              const QHostAddress &peerAddress, const InspectData &idata,
-                              bool gripEnabled, bool intReq) {
+                              const IpAddr &peerAddress, const InspectData &idata, bool gripEnabled,
+                              bool intReq) {
     if (trustedClient)
         log_debug("%s: %p passing to upstream", logprefix, object);
 
@@ -272,7 +272,7 @@ QString targetToString(const DomainMap::Target &target) {
     } else // Default
     {
         QString host;
-        if (QHostAddress(target.connectHost).protocol() == QAbstractSocket::IPv6Protocol)
+        if (IpAddr(target.connectHost).protocol() == QAbstractSocket::IPv6Protocol)
             host = '[' + target.connectHost + ']';
         else
             host = target.connectHost;
@@ -281,11 +281,11 @@ QString targetToString(const DomainMap::Target &target) {
     }
 }
 
-QHostAddress getLogicalAddress(const HttpHeaders &headers, const XffRule &xffRule,
-                               const QHostAddress &peerAddress) {
+IpAddr getLogicalAddress(const HttpHeaders &headers, const XffRule &xffRule,
+                         const IpAddr &peerAddress) {
     QList<QByteArray> xffValues = headers.getAll("X-Forwarded-For").asQByteArrayList();
     if (!xffValues.isEmpty() && xffRule.truncate != 0) {
-        QHostAddress addr;
+        IpAddr addr;
         if (addr.setAddress(QString::fromUtf8(xffValues.first())))
             return addr;
     }
