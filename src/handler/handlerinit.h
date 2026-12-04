@@ -24,8 +24,9 @@
 namespace ffi {
 
 struct HandlerCliArgs;
+struct HandlerSettings;
 
-std::int32_t handler_init(const HandlerCliArgs &args);
+std::int32_t handler_init(const HandlerCliArgs &args, const HandlerSettings &settings);
 
 } // namespace ffi
 
