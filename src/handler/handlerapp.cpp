@@ -157,7 +157,7 @@ static int runLoop(const QString &logFile, const HandlerEngine::Configuration &c
 
 namespace ffi {
 
-int handler_init(const HandlerCliArgs &argsFfi) {
+std::int32_t handler_init(const HandlerCliArgs &argsFfi) {
     HandlerArgsData args(&argsFfi);
 
     // QSettings doesn't inform us if the config file can't be opened, so do that ourselves

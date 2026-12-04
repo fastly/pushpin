@@ -19,11 +19,13 @@
 
 // Included by the cxx bridge, so it must not include Qt headers
 
+#include <cstdint>
+
 namespace ffi {
 
 struct HandlerCliArgs;
 
-int handler_init(const HandlerCliArgs &args);
+std::int32_t handler_init(const HandlerCliArgs &args);
 
 } // namespace ffi
 
