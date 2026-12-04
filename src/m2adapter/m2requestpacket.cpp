@@ -227,9 +227,9 @@ bool M2RequestPacket::fromByteArray(const QByteArray &in) {
     method = QString::fromLatin1(m2method);
     uri = m2headers.value("URI");
 
-    remoteAddress = QHostAddress();
+    remoteAddress = IpAddr();
     if (!m2RemoteAddr.isEmpty())
-        remoteAddress = QHostAddress(QString::fromLatin1(m2RemoteAddr));
+        remoteAddress = IpAddr(QString::fromLatin1(m2RemoteAddr));
 
     if (m2method == "WEBSOCKET_HANDSHAKE") {
         type = WebSocketHandshake;

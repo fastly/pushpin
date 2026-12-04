@@ -24,10 +24,10 @@
 #ifndef PROXYENGINE_H
 #define PROXYENGINE_H
 
+#include "ipaddr.h"
 #include "jwt.h"
 #include "statsmanager.h"
 #include "xffrule.h"
-#include <QHostAddress>
 #include <QStringList>
 #include <boost/signals2.hpp>
 #include <map>

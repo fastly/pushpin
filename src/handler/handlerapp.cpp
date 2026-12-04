@@ -166,7 +166,7 @@ int handler_init(const HandlerCliArgs *argsFfi, const HandlerSettings &s) {
     config.pushInSpec = toQString(s.push_in_spec);
     config.pushInSubSpecs = toQStringList(s.push_in_sub_specs);
     config.pushInSubConnect = s.push_in_sub_connect;
-    config.pushInHttpAddr = QHostAddress(toQString(s.push_in_http_addr));
+    config.pushInHttpAddr = IpAddr(toQString(s.push_in_http_addr));
     config.pushInHttpPort = s.push_in_http_port;
     config.pushInHttpMaxHeadersSize = s.push_in_http_max_headers_size;
     config.pushInHttpMaxBodySize = s.push_in_http_max_body_size;

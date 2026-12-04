@@ -74,7 +74,7 @@ public:
         CowByteArray id;
         CowByteArray routeId;
         ConnectionType type;
-        QHostAddress peerAddress;
+        IpAddr peerAddress;
         bool ssl;
         int64_t lastRefresh;
         int refreshBucket;
@@ -1399,7 +1399,7 @@ void StatsManager::addMessage(const CowString &channel, const CowString &itemId,
 }
 
 void StatsManager::addConnection(const CowByteArray &id, const CowByteArray &routeId,
-                                 ConnectionType type, const QHostAddress &peerAddress, bool ssl,
+                                 ConnectionType type, const IpAddr &peerAddress, bool ssl,
                                  bool quiet, int reportOffset) {
     int64_t now = DateTime::currentMSecsSinceEpoch();
 
