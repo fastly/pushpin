@@ -60,7 +60,7 @@ static void lineTests() {
     TEST_ASSERT(ok);
     TEST_ASSERT_EQ(r.count(), 1);
     TEST_ASSERT_EQ(r[0].value, QString("apple"));
-    TEST_ASSERT_EQ(r[0].props.size(), 3);
+    TEST_ASSERT_EQ(r[0].props.size(), (size_t)3);
     TEST_ASSERT(r[0].props.find("organic") != r[0].props.end());
     TEST_ASSERT(propsValue(r[0].props, "organic").isEmpty());
     TEST_ASSERT_EQ(propsValue(r[0].props, "type"), QString("gala"));
@@ -70,7 +70,7 @@ static void lineTests() {
     TEST_ASSERT(ok);
     TEST_ASSERT_EQ(r.count(), 3);
     TEST_ASSERT_EQ(r[0].value, QString("apple"));
-    TEST_ASSERT_EQ(r[0].props.size(), 1);
+    TEST_ASSERT_EQ(r[0].props.size(), (size_t)1);
     TEST_ASSERT(r[0].props.find("organic") != r[0].props.end());
     TEST_ASSERT(propsValue(r[0].props, "organic").isEmpty());
     TEST_ASSERT_EQ(r[1].value, QString("banana"));
@@ -82,7 +82,7 @@ static void lineTests() {
     TEST_ASSERT(ok);
     TEST_ASSERT_EQ(r.count(), 1);
     TEST_ASSERT_EQ(r[0].value, QString(""));
-    TEST_ASSERT_EQ(r[0].props.size(), 1);
+    TEST_ASSERT_EQ(r[0].props.size(), (size_t)1);
     TEST_ASSERT(r[0].props.find("organic") != r[0].props.end());
     TEST_ASSERT(propsValue(r[0].props, "organic").isEmpty());
 
@@ -90,7 +90,7 @@ static void lineTests() {
     TEST_ASSERT(ok);
     TEST_ASSERT_EQ(r.count(), 1);
     TEST_ASSERT_EQ(r[0].value, QString(""));
-    TEST_ASSERT_EQ(r[0].props.size(), 1);
+    TEST_ASSERT_EQ(r[0].props.size(), (size_t)1);
     TEST_ASSERT(r[0].props.find("type") != r[0].props.end());
     TEST_ASSERT_EQ(propsValue(r[0].props, "type"), QString("gala"));
 
