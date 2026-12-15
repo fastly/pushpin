@@ -24,8 +24,8 @@
 #define ROUTESFILE_H
 
 #include <QList>
-#include <QMultiHash>
 #include <QString>
+#include <map>
 
 namespace RoutesFile {
 
@@ -33,7 +33,7 @@ namespace RoutesFile {
 class RouteSection {
 public:
     QString value;
-    QMultiHash<QString, QString> props;
+    std::multimap<QString, QString> props;
 };
 
 QList<RouteSection> parseLine(const QString &line, bool *ok = 0, QString *errorMessage = 0);
