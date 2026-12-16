@@ -357,9 +357,8 @@ impl CommonSettings {
 }
 
 /// Replicates Settings::load with string input instead of file
-/// Crate-public because other modules' tests use it
 #[cfg(test)]
-pub(crate) fn parse(text: &str) -> Result<Settings, SettingsError> {
+pub fn parse(text: &str) -> Result<Settings, SettingsError> {
     let ini = Ini::load_from_str(text).map_err(ini::Error::Parse)?;
     Settings::from_values(read_ini(&ini)?, PathBuf::new())
 }
