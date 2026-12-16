@@ -35,6 +35,7 @@
 #include "zutil.h"
 #include <assert.h>
 #include <utility>
+#include <vector>
 
 // Make this somewhat big since PUB is lossy
 #define OUT_HWM 200000
@@ -308,13 +309,13 @@ public:
     QHash<CowByteArray, ConnectionInfo *> connectionInfoById;
     QHash<CowByteArray, QSet<ConnectionInfo *>> connectionInfoByRoute;
     QHash<CowByteArray, RetryInfo> retryInfoBySource;
-    QVector<QSet<ConnectionInfo *>> connectionInfoRefreshBuckets;
-    int currentConnectionInfoRefreshBucket;
+    std::vector<QSet<ConnectionInfo *>> connectionInfoRefreshBuckets;
+    size_t currentConnectionInfoRefreshBucket;
     QHash<CowByteArray, QHash<CowByteArray, ConnectionInfo *>> externalConnectionInfoByFrom;
     QHash<CowByteArray, QSet<ConnectionInfo *>> externalConnectionInfoByRoute;
     QHash<SubscriptionKey, Subscription *> subscriptionsByKey;
-    QVector<QSet<Subscription *>> subscriptionRefreshBuckets;
-    int currentSubscriptionRefreshBucket;
+    std::vector<QSet<Subscription *>> subscriptionRefreshBuckets;
+    size_t currentSubscriptionRefreshBucket;
     ConnectionsMaxes connectionsMaxes;
     QHash<CowByteArray, ExternalConnectionsMaxes> externalConnectionsMaxes;
     TimerWheel wheel;
@@ -424,37 +425,38 @@ public:
 
     void setupConnectionBuckets() {
         int shouldProcessTime = SHOULD_PROCESS_TIME(connectionTtl);
-        QVector<QSet<ConnectionInfo *>> newBuckets(qMax(shouldProcessTime / REFRESH_INTERVAL, 1));
+        std::vector<QSet<ConnectionInfo *>> newBuckets(
+            qMax(shouldProcessTime / REFRESH_INTERVAL, 1));
 
         // Rebalance (NOTE: this algorithm is not optimal)
-        int nextBucketIndex = 0;
-        for (int n = 0; n < connectionInfoRefreshBuckets.count(); ++n) {
+        size_t nextBucketIndex = 0;
+        for (size_t n = 0; n < connectionInfoRefreshBuckets.size(); ++n) {
             foreach (ConnectionInfo *c, connectionInfoRefreshBuckets[n]) {
                 newBuckets[nextBucketIndex++] += c;
-                if (nextBucketIndex >= newBuckets.count())
+                if (nextBucketIndex >= newBuckets.size())
                     nextBucketIndex = 0;
             }
         }
 
-        connectionInfoRefreshBuckets = newBuckets;
+        connectionInfoRefreshBuckets = std::move(newBuckets);
         currentConnectionInfoRefreshBucket = 0;
     }
 
     void setupSubscriptionBuckets() {
         int shouldProcessTime = SHOULD_PROCESS_TIME(subscriptionTtl);
-        QVector<QSet<Subscription *>> newBuckets(qMax(shouldProcessTime / REFRESH_INTERVAL, 1));
+        std::vector<QSet<Subscription *>> newBuckets(qMax(shouldProcessTime / REFRESH_INTERVAL, 1));
 
         // Rebalance (NOTE: this algorithm is not optimal)
-        int nextBucketIndex = 0;
-        for (int n = 0; n < subscriptionRefreshBuckets.count(); ++n) {
+        size_t nextBucketIndex = 0;
+        for (size_t n = 0; n < subscriptionRefreshBuckets.size(); ++n) {
             foreach (Subscription *s, subscriptionRefreshBuckets[n]) {
                 newBuckets[nextBucketIndex++] += s;
-                if (nextBucketIndex >= newBuckets.count())
+                if (nextBucketIndex >= newBuckets.size())
                     nextBucketIndex = 0;
             }
         }
 
-        subscriptionRefreshBuckets = newBuckets;
+        subscriptionRefreshBuckets = std::move(newBuckets);
         currentSubscriptionRefreshBucket = 0;
     }
 
@@ -474,7 +476,7 @@ public:
         int best = -1;
         int bestSize = 0;
 
-        for (int n = 0; n < connectionInfoRefreshBuckets.count(); ++n) {
+        for (size_t n = 0; n < connectionInfoRefreshBuckets.size(); ++n) {
             if (best == -1 || connectionInfoRefreshBuckets[n].count() < bestSize) {
                 best = n;
                 bestSize = connectionInfoRefreshBuckets[n].count();
@@ -488,7 +490,7 @@ public:
         int best = -1;
         int bestSize = 0;
 
-        for (int n = 0; n < subscriptionRefreshBuckets.count(); ++n) {
+        for (size_t n = 0; n < subscriptionRefreshBuckets.size(); ++n) {
             if (best == -1 || subscriptionRefreshBuckets[n].count() < bestSize) {
                 best = n;
                 bestSize = subscriptionRefreshBuckets[n].count();
@@ -995,7 +997,7 @@ public:
             q->connectionsRefreshed(refreshedIds);
 
         ++currentConnectionInfoRefreshBucket;
-        if (currentConnectionInfoRefreshBucket >= connectionInfoRefreshBuckets.count())
+        if (currentConnectionInfoRefreshBucket >= connectionInfoRefreshBuckets.size())
             currentConnectionInfoRefreshBucket = 0;
     }
 
@@ -1015,7 +1017,7 @@ public:
         }
 
         ++currentSubscriptionRefreshBucket;
-        if (currentSubscriptionRefreshBucket >= subscriptionRefreshBuckets.count())
+        if (currentSubscriptionRefreshBucket >= subscriptionRefreshBuckets.size())
             currentSubscriptionRefreshBucket = 0;
     }
 
