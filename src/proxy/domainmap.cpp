@@ -357,7 +357,7 @@ private:
         }
 
         QString val = sections[0].value;
-        QMultiHash<QString, QString> props = sections[0].props;
+        const auto &props = sections[0].props;
 
         Rule r;
 
@@ -370,8 +370,8 @@ private:
 
         r.jsonpConfig.mode = JsonpConfig::Extended;
 
-        if (props.contains("proto")) {
-            val = props.value("proto");
+        if (auto it = props.find("proto"); it != props.end()) {
+            val = it->second;
             if (val == "http")
                 r.proto = 0;
             else if (val == "ws")
@@ -383,8 +383,8 @@ private:
             }
         }
 
-        if (props.contains("ssl")) {
-            val = props.value("ssl");
+        if (auto it = props.find("ssl"); it != props.end()) {
+            val = it->second;
             if (val == "yes")
                 r.ssl = 1;
             else if (val == "no")
@@ -396,58 +396,57 @@ private:
             }
         }
 
-        if (props.contains("id")) {
-            r.id = props.value("id").toUtf8();
+        if (auto it = props.find("id"); it != props.end()) {
+            r.id = it->second.toUtf8();
             r.explicitId = true;
         }
 
-        if (props.contains("path_beg")) {
-            QString pathBeg = props.value("path_beg");
-            if (pathBeg.isEmpty()) {
+        if (auto it = props.find("path_beg"); it != props.end()) {
+            if (it->second.isEmpty()) {
                 log_warning("%s:%d: path_beg cannot be empty", qPrintable(fileName), lineNum);
                 return false;
             }
 
-            r.pathBeg = pathBeg.toUtf8();
+            r.pathBeg = it->second.toUtf8();
         }
 
-        if (props.contains("sig_iss")) {
-            r.sigIss = props.value("sig_iss").toUtf8();
+        if (auto it = props.find("sig_iss"); it != props.end()) {
+            r.sigIss = it->second.toUtf8();
         }
 
-        if (props.contains("sig_key")) {
-            r.sigKey = Jwt::EncodingKey::fromConfigString(props.value("sig_key"), fileDir);
+        if (auto it = props.find("sig_key"); it != props.end()) {
+            r.sigKey = Jwt::EncodingKey::fromConfigString(it->second, fileDir);
         }
 
-        if (props.contains("prefix")) {
-            r.prefix = props.value("prefix").toUtf8();
+        if (auto it = props.find("prefix"); it != props.end()) {
+            r.prefix = it->second.toUtf8();
         }
 
-        if (props.contains("orig_headers")) {
+        if (props.find("orig_headers") != props.end()) {
             r.origHeaders = true;
         }
 
-        if (props.contains("as_host")) {
-            r.asHost = props.value("as_host");
+        if (auto it = props.find("as_host"); it != props.end()) {
+            r.asHost = it->second;
         }
 
-        if (props.contains("path_rem")) {
-            r.pathRemove = props.value("path_rem").toInt();
+        if (auto it = props.find("path_rem"); it != props.end()) {
+            r.pathRemove = it->second.toInt();
         }
 
-        if (props.contains("replace_beg")) {
+        if (auto it = props.find("replace_beg"); it != props.end()) {
             r.pathRemove = r.pathBeg.length();
-            r.pathPrepend = props.value("replace_beg").toUtf8();
+            r.pathPrepend = it->second.toUtf8();
         }
 
-        if (props.contains("debug"))
+        if (props.find("debug") != props.end())
             r.debug = true;
 
-        if (props.contains("aco"))
+        if (props.find("aco") != props.end())
             r.autoCrossOrigin = true;
 
-        if (props.contains("jsonp_mode")) {
-            val = props.value("jsonp_mode");
+        if (auto it = props.find("jsonp_mode"); it != props.end()) {
+            val = it->second;
             if (val == "basic")
                 r.jsonpConfig.mode = JsonpConfig::Basic;
             else if (val == "extended")
@@ -459,35 +458,36 @@ private:
             }
         }
 
-        if (props.contains("jsonp_cb"))
-            r.jsonpConfig.callbackParam = props.value("jsonp_cb").toUtf8();
+        if (auto it = props.find("jsonp_cb"); it != props.end())
+            r.jsonpConfig.callbackParam = it->second.toUtf8();
 
-        if (props.contains("jsonp_body"))
-            r.jsonpConfig.bodyParam = props.value("jsonp_body").toUtf8();
+        if (auto it = props.find("jsonp_body"); it != props.end())
+            r.jsonpConfig.bodyParam = it->second.toUtf8();
 
-        if (props.contains("jsonp_defcb"))
-            r.jsonpConfig.defaultCallback = props.value("jsonp_defcb").toUtf8();
+        if (auto it = props.find("jsonp_defcb"); it != props.end())
+            r.jsonpConfig.defaultCallback = it->second.toUtf8();
 
         if (r.jsonpConfig.mode == JsonpConfig::Basic)
             r.jsonpConfig.defaultMethod = "POST";
         else // Extended
             r.jsonpConfig.defaultMethod = "GET";
 
-        if (props.contains("jsonp_defmethod"))
-            r.jsonpConfig.defaultMethod = props.value("jsonp_defmethod");
+        if (auto it = props.find("jsonp_defmethod"); it != props.end())
+            r.jsonpConfig.defaultMethod = it->second;
 
-        if (props.contains("session"))
+        if (props.find("session") != props.end())
             r.session = true;
 
-        if (props.contains("sockjs"))
-            r.sockJsPath = props.value("sockjs").toUtf8();
+        if (auto it = props.find("sockjs"); it != props.end())
+            r.sockJsPath = it->second.toUtf8();
 
-        if (props.contains("sockjs_as_path"))
-            r.sockJsAsPath = props.value("sockjs_as_path").toUtf8();
+        if (auto it = props.find("sockjs_as_path"); it != props.end())
+            r.sockJsAsPath = it->second.toUtf8();
 
-        if (props.contains("header")) {
-            const auto headerValues = props.values("header");
-            for (const QString &s : headerValues) {
+        {
+            auto [first, last] = props.equal_range("header");
+            for (auto it = first; it != last; ++it) {
+                const QString &s = it->second;
                 int at = s.indexOf(':');
                 if (at < 1) {
                     log_warning("%s:%d: header must use format 'name:value'", qPrintable(fileName),
@@ -510,17 +510,17 @@ private:
             }
         }
 
-        if (props.contains("no_grip"))
+        if (props.find("no_grip") != props.end())
             r.grip = false;
 
-        if (props.contains("log_level")) {
-            r.logLevel = props.value("log_level").toInt();
+        if (auto it = props.find("log_level"); it != props.end()) {
+            r.logLevel = it->second.toInt();
         }
 
         ok = true;
         for (int n = 1; n < sections.count(); ++n) {
             QString val = sections[n].value;
-            QMultiHash<QString, QString> props = sections[n].props;
+            const auto &props = sections[n].props;
 
             Target target;
 
@@ -574,47 +574,47 @@ private:
                 target.connectPort = port;
             }
 
-            if (props.contains("ssl"))
+            if (props.find("ssl") != props.end())
                 target.ssl = true;
 
-            if (props.contains("untrusted"))
+            if (props.find("untrusted") != props.end())
                 target.trusted = false;
             else
                 target.trusted = true;
 
-            if (props.contains("trust_connect_host"))
+            if (props.find("trust_connect_host") != props.end())
                 target.trustConnectHost = true;
 
-            if (props.contains("insecure"))
+            if (props.find("insecure") != props.end())
                 target.insecure = true;
 
-            if (props.contains("host"))
-                target.host = props.value("host");
+            if (auto it = props.find("host"); it != props.end())
+                target.host = it->second;
 
-            if (props.contains("sub")) {
-                const auto subValues = props.values("sub");
-                for (const QString &s : subValues) {
-                    if (!s.isEmpty())
-                        target.subscriptions += s;
+            {
+                auto [first, last] = props.equal_range("sub");
+                for (auto it = first; it != last; ++it) {
+                    if (!it->second.isEmpty())
+                        target.subscriptions += it->second;
                 }
             }
 
-            if (props.contains("over_http"))
+            if (props.find("over_http") != props.end())
                 target.overHttp = true;
 
-            if (props.contains("one_event"))
+            if (props.find("one_event") != props.end())
                 target.oneEvent = true;
 
-            if (props.contains("ipc_file_mode")) {
+            if (auto it = props.find("ipc_file_mode"); it != props.end()) {
                 bool ok_;
-                int x = props.value("ipc_file_mode").toInt(&ok_, 8);
+                int x = it->second.toInt(&ok_, 8);
                 if (ok_ && x >= 0)
                     target.zhttpRoute.ipcFileMode = x;
             }
 
-            if (props.contains("client_cert")) {
+            if (auto it = props.find("client_cert"); it != props.end()) {
                 QString err;
-                QString data = readFile(props.value("client_cert"), &err);
+                QString data = readFile(it->second, &err);
                 if (!err.isEmpty()) {
                     log_warning("%s:%d: %s", qPrintable(fileName), lineNum, qPrintable(err));
                     ok = false;
@@ -624,9 +624,9 @@ private:
                 target.clientCert = data;
             }
 
-            if (props.contains("client_key")) {
+            if (auto it = props.find("client_key"); it != props.end()) {
                 QString err;
-                QString data = readFile(props.value("client_key"), &err);
+                QString data = readFile(it->second, &err);
                 if (!err.isEmpty()) {
                     log_warning("%s:%d: %s", qPrintable(fileName), lineNum, qPrintable(err));
                     ok = false;
