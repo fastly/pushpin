@@ -17,15 +17,10 @@
 use clap::Parser;
 use log::{debug, error, LevelFilter};
 use pushpin::core::log::{ensure_init_simple_logger, get_simple_logger};
-use pushpin::handler::cliargs::ffi::HandlerCliArgs;
 use pushpin::handler::cliargs::{destroy_handler_cli_args, CliArgs};
-use pushpin::import_cpp;
+use pushpin::handler::settings::ffi;
 use std::fs::OpenOptions;
 use std::process::ExitCode;
-
-import_cpp! {
-    fn handler_init(args: *const HandlerCliArgs) -> libc::c_int;
-}
 
 fn main() -> ExitCode {
     let cli_args = CliArgs::parse().verify();
@@ -67,7 +62,7 @@ fn main() -> ExitCode {
 
     let cli_args_ffi = cli_args.to_ffi();
 
-    let exit_code = unsafe { handler_init(&cli_args_ffi) };
+    let exit_code = ffi::handler_init(&cli_args_ffi);
 
     // Clean up the allocated memory
     unsafe { destroy_handler_cli_args(cli_args_ffi) };
