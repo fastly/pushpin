@@ -88,6 +88,6 @@ void RefreshWorker::proxyRefresh_finished(const DeferredResult &result) {
     if (result.success || ignoreErrors_) {
         refreshNextCid();
     } else {
-        respondError(result.value.toByteArray());
+        respondError(result.get<QByteArray>());
     }
 }
