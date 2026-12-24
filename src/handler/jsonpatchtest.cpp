@@ -92,8 +92,83 @@ static void patch() {
     TEST_ASSERT_EQ(data["fruit"].toList()[0].toMap().value("grapes").toInt(), 5);
 }
 
+static Variant applyOne(const Variant &data, const QString &op, const QString &path,
+                        const Variant &value) {
+    VariantMap m;
+    m["op"] = op;
+    m["path"] = path;
+    m["value"] = value;
+    return JsonPatch::patch(data, VariantList() << m);
+}
+
+static void addToArray() {
+    VariantMap data;
+    data["a"] = VariantList() << "x" << "z";
+
+    // Insert before existing element
+    Variant ret = applyOne(data, "add", "/a/1", "y");
+    TEST_ASSERT(ret.isValid());
+    TEST_ASSERT(ret.toMap()["a"].toList() == (VariantList() << "x" << "y" << "z"));
+
+    // Index equal to the length means append
+    ret = applyOne(data, "add", "/a/2", "y");
+    TEST_ASSERT(ret.isValid());
+    TEST_ASSERT(ret.toMap()["a"].toList() == (VariantList() << "x" << "z" << "y"));
+
+    // Index past the end is an error
+    ret = applyOne(data, "add", "/a/3", "y");
+    TEST_ASSERT(!ret.isValid());
+
+    // Other ops need an existing element
+    ret = applyOne(data, "replace", "/a/2", "y");
+    TEST_ASSERT(!ret.isValid());
+    ret = applyOne(data, "remove", "/a/2", Variant());
+    TEST_ASSERT(!ret.isValid());
+    ret = applyOne(data, "test", "/a/2", Variant());
+    TEST_ASSERT(!ret.isValid());
+
+    // Move and copy insert too
+    VariantMap op;
+    op["op"] = "move";
+    op["from"] = "/a/1";
+    op["path"] = "/a/0";
+    ret = JsonPatch::patch(data, VariantList() << op);
+    TEST_ASSERT(ret.isValid());
+    TEST_ASSERT(ret.toMap()["a"].toList() == (VariantList() << "z" << "x"));
+
+    op["op"] = "copy";
+    ret = JsonPatch::patch(data, VariantList() << op);
+    TEST_ASSERT(ret.isValid());
+    TEST_ASSERT(ret.toMap()["a"].toList() == (VariantList() << "z" << "x" << "z"));
+}
+
+static void testValues() {
+    VariantMap data;
+    data["i"] = 1;
+    data["d"] = 1.5;
+    data["s"] = "1";
+    data["b"] = true;
+
+    TEST_ASSERT(applyOne(data, "test", "/i", 1).isValid());
+    TEST_ASSERT(applyOne(data, "test", "/i", 1.0).isValid());
+    TEST_ASSERT(applyOne(data, "test", "/d", 1.5).isValid());
+
+    // Different numbers
+    TEST_ASSERT(!applyOne(data, "test", "/d", 1.6).isValid());
+    TEST_ASSERT(!applyOne(data, "test", "/d", 2).isValid());
+
+    // Different types
+    TEST_ASSERT(!applyOne(data, "test", "/s", 1).isValid());
+    TEST_ASSERT(!applyOne(data, "test", "/b", 1).isValid());
+
+    // Missing
+    TEST_ASSERT(!applyOne(data, "test", "/missing", Variant()).isValid());
+}
+
 extern "C" int jsonpatch_test(ffi::TestException *out_ex) {
     TEST_CATCH(patch());
+    TEST_CATCH(addToArray());
+    TEST_CATCH(testValues());
 
     return 0;
 }
