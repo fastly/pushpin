@@ -440,6 +440,9 @@ Instruct Instruct::fromResponse(const HttpResponseData &response, bool *ok, QStr
             if (isKeyedObject(vka)) {
                 QString kpn = "keep-alive";
 
+                // Same default as Grip-Keep-Alive
+                keepAliveMode = Idle;
+
                 if (keyedObjectContains(vka, "content-bin")) {
                     QString contentBin =
                         getString(vka, kpn, "content-bin", false, &ok_, errorMessage);

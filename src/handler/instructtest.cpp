@@ -300,6 +300,18 @@ static void streamHoldKeepAlive() {
     TEST_ASSERT_EQ(i.keepAliveMode, Instruct::Interval);
     TEST_ASSERT_EQ(i.keepAliveData, QByteArray("ping4\\n"));
     TEST_ASSERT(i.keepAliveTimeout > 0);
+
+    data.headers.clear();
+    data.headers += HttpHeader("Content-Type", "application/grip-instruct");
+    data.body = "{\"hold\":{\"mode\":\"stream\",\"channels\":[{\"name\":\"test\"}],"
+                "\"keep-alive\":{\"content\":\"ping5\\n\",\"timeout\":10}}}";
+
+    i = Instruct::fromResponse(data, &ok);
+    TEST_ASSERT(ok);
+    TEST_ASSERT_EQ(i.holdMode, Instruct::StreamHold);
+    TEST_ASSERT_EQ(i.keepAliveMode, Instruct::Idle);
+    TEST_ASSERT_EQ(i.keepAliveData, QByteArray("ping5\n"));
+    TEST_ASSERT_EQ(i.keepAliveTimeout, 10);
 }
 
 extern "C" int instruct_test(ffi::TestException *out_ex) {
