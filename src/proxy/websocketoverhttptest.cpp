@@ -134,6 +134,14 @@ public:
                 respondOk(req, "CLOSE\r\n");
             else
                 respondOk(req, "");
+        } else if (uri.path() == "/count") {
+            // Respond with the number of pings received in the request
+            if (body == "OPEN\r\n")
+                respondOk(req, "OPEN\r\n");
+            else if (body == "CLOSE\r\n")
+                respondOk(req, "CLOSE\r\n");
+            else
+                respondOk(req, "TEXT 1\r\n" + QByteArray::number(body.count("PING\r\n")) + "\r\n");
         } else {
             respondError(req, 404, "Not Found", "Not Found\n");
         }
@@ -225,6 +233,14 @@ static void removePartial() {
     removed = WebSocketOverHttp::removeContentFromFrames(&frames, 10);
     TEST_ASSERT_EQ(removed, 3);
     TEST_ASSERT(frames.isEmpty());
+
+    frames += WebSocket::Frame(WebSocket::Frame::Text, "foo", false);
+    frames += WebSocket::Frame(WebSocket::Frame::Text, "", false);
+    frames += WebSocket::Frame(WebSocket::Frame::Text, "", false);
+
+    removed = WebSocketOverHttp::removeContentFromFrames(&frames, 3, 2);
+    TEST_ASSERT_EQ(removed, 3);
+    TEST_ASSERT_EQ(frames.count(), 1);
 }
 
 static void io(std::function<void(int)> loop_wait) {
@@ -353,11 +369,81 @@ static void replay(std::function<void(int)> loop_wait) {
     TEST_ASSERT(clientClosed);
 }
 
+// Send three pings at once and return the number of pings that arrived with each request
+static QList<int> sendPings(int maxEvents, std::function<void(int)> loop_wait) {
+    TestState state(loop_wait);
+
+    WebSocketOverHttp client(state.zhttpOut.get());
+    client.setMaxEventsPerRequest(maxEvents);
+
+    bool clientConnected = false;
+    client.connected.connect([&] { clientConnected = true; });
+
+    int clientFramesWritten = 0;
+    client.framesWritten.connect(
+        [&](int count, [[maybe_unused]] int contentBytes) { clientFramesWritten += count; });
+
+    bool clientClosed = false;
+    client.closed.connect([&] { clientClosed = true; });
+
+    bool clientError = false;
+    client.error.connect([&] { clientError = true; });
+
+    client.start(CowUrl("ws://localhost/count"), HttpHeaders());
+
+    while (!clientConnected && !clientError)
+        loop_wait(10);
+
+    TEST_ASSERT(!clientError);
+    TEST_ASSERT(clientConnected);
+
+    // The first one is sent immediately, and the others have to wait for the response
+    for (int n = 0; n < 3; ++n)
+        client.writeFrame(WebSocket::Frame(WebSocket::Frame::Ping, "", false));
+
+    while (clientFramesWritten < 3 && !clientError)
+        loop_wait(10);
+
+    TEST_ASSERT(!clientError);
+    TEST_ASSERT_EQ(clientFramesWritten, 3);
+
+    QList<int> counts;
+    while (client.framesAvailable() > 0) {
+        WebSocket::Frame f = client.readFrame();
+        TEST_ASSERT_EQ(f.type, WebSocket::Frame::Text);
+        counts += f.data.asQByteArray().toInt();
+    }
+
+    client.close();
+
+    while (!clientClosed && !clientError)
+        loop_wait(10);
+
+    TEST_ASSERT(!clientError);
+    TEST_ASSERT(clientClosed);
+
+    return counts;
+}
+
+static void emptyMessages(std::function<void(int)> loop_wait) {
+    // Empty messages added while a request is in progress must not get lost
+    QList<int> counts = sendPings(0, loop_wait);
+    TEST_ASSERT(counts == (QList<int>() << 1 << 2));
+}
+
+static void maxEvents(std::function<void(int)> loop_wait) {
+    // Messages without content must be limited too
+    QList<int> counts = sendPings(1, loop_wait);
+    TEST_ASSERT(counts == (QList<int>() << 1 << 1 << 1));
+}
+
 extern "C" int websocketoverhttp_test(ffi::TestException *out_ex) {
     TEST_CATCH(convertFrames());
     TEST_CATCH(removePartial());
     TEST_CATCH(test_with_event_loop(io));
     TEST_CATCH(test_with_event_loop(replay));
+    TEST_CATCH(test_with_event_loop(emptyMessages));
+    TEST_CATCH(test_with_event_loop(maxEvents));
 
     return 0;
 }
