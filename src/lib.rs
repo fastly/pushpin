@@ -164,6 +164,7 @@ pub mod ffi {
         pub fn eventloop_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn websocketoverhttp_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn routesfile_test(out_ex: *mut TestException) -> libc::c_int;
+        pub fn domainmap_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn proxyengine_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn filter_test(out_ex: *mut TestException) -> libc::c_int;
         pub fn jsonpatch_test(out_ex: *mut TestException) -> libc::c_int;

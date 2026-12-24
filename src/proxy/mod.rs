@@ -33,6 +33,11 @@ mod tests {
         unsafe { ffi::routesfile_test(out_ex) == 0 }
     }
 
+    fn domainmap_test(out_ex: &mut TestException) -> bool {
+        // SAFETY: safe to call
+        unsafe { ffi::domainmap_test(out_ex) == 0 }
+    }
+
     fn proxyengine_test(out_ex: &mut TestException) -> bool {
         // SAFETY: safe to call
         unsafe { ffi::proxyengine_test(out_ex) == 0 }
@@ -51,6 +56,11 @@ mod tests {
     #[test]
     fn routesfile() {
         run_cpp(routesfile_test);
+    }
+
+    #[test]
+    fn domainmap() {
+        run_cpp(domainmap_test);
     }
 
     #[test]

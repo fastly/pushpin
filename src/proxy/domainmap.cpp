@@ -142,6 +142,8 @@ public:
 
             if (pathBeg.size() > other.pathBeg.size())
                 return true;
+            else if (pathBeg.size() < other.pathBeg.size())
+                return false;
 
             if (other.ssl == -1 && ssl != -1)
                 return true;
