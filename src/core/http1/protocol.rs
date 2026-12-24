@@ -723,6 +723,7 @@ pub struct ServerProtocol {
     chunk_size: usize,
     persistent: bool,
     chunked: bool,
+    head: bool,
     sending_chunk: Option<Chunk>,
 }
 
@@ -738,6 +739,7 @@ impl<'buf, 'headers> ServerProtocol {
             chunk_size: 0,
             persistent: false,
             chunked: false,
+            head: false,
             sending_chunk: None,
         }
     }
@@ -1051,8 +1053,12 @@ impl<'buf, 'headers> ServerProtocol {
 
         // Add Content-Length header if needed
         if let BodySize::Known(x) = body_size {
-            write!(content_length_str, "Content-Length: {}\r\n", x).unwrap();
-            slices.push(content_length_str.as_bytes());
+            // When responding to a HEAD request, a size of 0 may only mean that the size is not
+            // known, in which case we shouldn't claim that the content is empty
+            if x > 0 || !self.head {
+                write!(content_length_str, "Content-Length: {}\r\n", x).unwrap();
+                slices.push(content_length_str.as_bytes());
+            }
         }
 
         // Add Transfer-Encoding header if needed
@@ -1086,9 +1092,17 @@ impl<'buf, 'headers> ServerProtocol {
             // Complete - update protocol state and return None
             self.state = ServerState::SendingBody;
             self.header_size = None;
-            self.body_size = body_size;
             self.persistent = persistent;
-            self.chunked = chunked;
+
+            if self.head {
+                // The header describes the body a GET would have, but no body is sent
+                self.body_size = BodySize::NoBody;
+                self.chunked = false;
+            } else {
+                self.body_size = body_size;
+                self.chunked = chunked;
+            }
+
             Ok(None)
         } else {
             // Partial write - return bytes written for retry
@@ -1213,6 +1227,7 @@ impl<'buf, 'headers> ServerProtocol {
         }
 
         self.ver_min = version;
+        self.head = req.method == Some("HEAD");
 
         if chunked {
             self.body_size = BodySize::Unknown;
@@ -1247,6 +1262,7 @@ struct ClientState {
     chunk_size: usize,
     persistent: bool,
     chunked: bool,
+    head: bool,
     sending_chunk: Option<Chunk>,
 }
 
@@ -1260,6 +1276,7 @@ impl ClientState {
             chunk_size: 0,
             persistent: true,
             chunked: false,
+            head: false,
             sending_chunk: None,
         }
     }
@@ -1420,6 +1437,7 @@ impl ClientRequest {
             // Complete - update state and return ClientRequestBody
             self.state.body_size = body_size;
             self.state.chunked = chunked;
+            self.state.head = method == "HEAD";
             SendHeaderStatus::Complete(ClientRequestBody { state: self.state })
         } else {
             // Partial write - return bytes written for retry
@@ -1627,17 +1645,20 @@ impl ClientResponse {
         state.ver_min = version;
         state.chunked = false;
 
-        if chunked {
+        // Certain responses have no body, regardless of any Content-Length or Transfer-Encoding
+        // headers
+        let no_body = state.head || matches!(code, 100..=199 | 204 | 304);
+
+        if no_body {
+            state.body_size = BodySize::NoBody;
+        } else if chunked {
             state.body_size = BodySize::Unknown;
             state.chunked = true;
         } else if let Some(len) = content_len {
             state.body_size = BodySize::Known(len);
             state.chunk_left = Some(len);
         } else {
-            state.body_size = match code {
-                100..=199 | 204 | 304 => BodySize::NoBody,
-                _ => BodySize::Unknown,
-            };
+            state.body_size = BodySize::Unknown;
         }
 
         let close_end = state.body_size == BodySize::Unknown && !chunked;
@@ -2996,6 +3017,7 @@ mod tests {
                 chunk_size: test.chunk_size,
                 persistent: false,
                 chunked: test.body_size == BodySize::Unknown,
+                head: false,
                 sending_chunk: None,
             };
 
@@ -3516,6 +3538,7 @@ mod tests {
                 chunk_size: 0,
                 persistent: test.persistent,
                 chunked: false,
+                head: false,
                 sending_chunk: None,
             };
 
@@ -3813,6 +3836,7 @@ mod tests {
                 chunk_size: 0,
                 persistent: false,
                 chunked: test.chunked,
+                head: false,
                 sending_chunk: test.sending_chunk,
             };
 
@@ -4024,6 +4048,65 @@ mod tests {
         );
 
         assert_eq!(str::from_utf8(&out).unwrap(), data);
+    }
+
+    #[test]
+    fn test_server_resp_head() {
+        let data = "HEAD /foo HTTP/1.1\r\nHost: example.com\r\n\r\n";
+
+        // Known size. Content-Length is sent but not the body
+        let mut p = ServerProtocol::new();
+        read_req(&mut p, data.as_bytes(), 2);
+
+        let mut resp = TestResponse::new();
+        resp.code = 200;
+        resp.reason = String::from("OK");
+        resp.body = b"hello\n".to_vec();
+
+        let out = write_resp(&mut p, resp, 2);
+
+        assert_eq!(
+            str::from_utf8(&out).unwrap(),
+            "HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\n"
+        );
+        assert_eq!(p.state(), ServerState::Finished);
+        assert!(p.is_persistent());
+
+        // Chunked. No chunks are sent, not even the closing chunk
+        let mut p = ServerProtocol::new();
+        read_req(&mut p, data.as_bytes(), 2);
+
+        let mut resp = TestResponse::new();
+        resp.code = 200;
+        resp.reason = String::from("OK");
+        resp.body = b"hello\n".to_vec();
+        resp.chunked = true;
+
+        let out = write_resp(&mut p, resp, 2);
+
+        assert_eq!(
+            str::from_utf8(&out).unwrap(),
+            concat!(
+                "HTTP/1.1 200 OK\r\n",
+                "Connection: Transfer-Encoding\r\n",
+                "Transfer-Encoding: chunked\r\n",
+                "\r\n"
+            )
+        );
+        assert_eq!(p.state(), ServerState::Finished);
+
+        // Empty body. We don't know if a GET would have been empty too, so no Content-Length
+        let mut p = ServerProtocol::new();
+        read_req(&mut p, data.as_bytes(), 2);
+
+        let mut resp = TestResponse::new();
+        resp.code = 200;
+        resp.reason = String::from("OK");
+
+        let out = write_resp(&mut p, resp, 2);
+
+        assert_eq!(str::from_utf8(&out).unwrap(), "HTTP/1.1 200 OK\r\n\r\n");
+        assert_eq!(p.state(), ServerState::Finished);
     }
 
     #[test]
@@ -4611,6 +4694,7 @@ mod tests {
                     chunk_size: 0,
                     persistent: false,
                     chunked: test.chunked,
+                    head: false,
                     sending_chunk: test.sending_chunk,
                 },
             };
@@ -5398,6 +5482,7 @@ mod tests {
                     chunk_size: test.chunk_size,
                     persistent: false,
                     chunked: test.chunked,
+                    head: false,
                     sending_chunk: None,
                 },
             };
@@ -5597,6 +5682,72 @@ mod tests {
 
         assert_eq!(finished._headers_range, None);
         assert_eq!(finished.persistent, true);
+    }
+
+    #[test]
+    fn test_client_resp_no_body() {
+        let tests = [
+            ("HEAD", "HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\n"),
+            (
+                "HEAD",
+                "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n",
+            ),
+            ("HEAD", "HTTP/1.1 200 OK\r\n\r\n"),
+            (
+                "GET",
+                "HTTP/1.1 304 Not Modified\r\nContent-Length: 6\r\n\r\n",
+            ),
+            (
+                "GET",
+                "HTTP/1.1 304 Not Modified\r\nTransfer-Encoding: chunked\r\n\r\n",
+            ),
+            (
+                "GET",
+                "HTTP/1.1 204 No Content\r\nContent-Length: 6\r\n\r\n",
+            ),
+        ];
+
+        for (method, data) in tests {
+            let mut out = MyBuffer::new(1024, true);
+
+            let req = ClientRequest::new();
+            let req_body =
+                match req.send_header(&mut out, method, "/foo", &[], BodySize::NoBody, false) {
+                    SendHeaderStatus::Complete(req_body) => req_body,
+                    _ => panic!("unexpected status"),
+                };
+
+            let resp = match req_body.send(&mut out, &[], true, None) {
+                SendStatus::Complete(resp, _) => resp,
+                _ => panic!("unexpected status"),
+            };
+
+            let mut buf = data.as_bytes().to_vec();
+            let size = buf.len();
+            buf.resize(1024, 0);
+
+            let mut scratch = ParseScratch::<HEADERS_MAX>::new();
+
+            let (resp, resp_body) = match resp.recv_header(FilledBuf::new(buf, size), &mut scratch)
+            {
+                ParseStatus::Complete(ret) => ret,
+                _ => panic!("unexpected status"),
+            };
+
+            assert_eq!(resp_body.size(), BodySize::NoBody, "{} {}", method, data);
+
+            let mut out = [0; 1024];
+            let mut scratch = mem::MaybeUninit::<[httparse::Header; HEADERS_MAX]>::uninit();
+
+            // Completes without waiting for more bytes, and the connection remains usable
+            match resp_body
+                .recv(resp.remaining_bytes(), &mut out, false, &mut scratch)
+                .unwrap()
+            {
+                RecvStatus::Complete(finished, 0, 0) => assert!(finished.persistent),
+                _ => panic!("unexpected status"),
+            }
+        }
     }
 
     fn collect_values<'a>(
