@@ -62,7 +62,8 @@ impl DomainMap {
             None
         };
 
-        let c_path_ptr = match c_path {
+        // Borrow, since c_path needs to outlive the pointer
+        let c_path_ptr = match &c_path {
             Some(s) => s.as_ptr(),
             None => ptr::null(),
         };
@@ -103,3 +104,28 @@ impl Drop for DomainMap {
 // The C++ DomainMap is thread-safe with internal QMutex locking
 unsafe impl Send for DomainMap {}
 unsafe impl Sync for DomainMap {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn lookup_path() {
+        let path = std::env::temp_dir().join(format!("domainmap-lookup-{}", std::process::id()));
+        fs::write(&path, "*,id=test,path_beg=/apple,log_level=3 test\n").unwrap();
+
+        let map = DomainMap::new(path.to_str().unwrap());
+
+        let found = map.lookup("test", None);
+        let match_path = map.lookup("test", Some("/apple/banana"));
+        let other_path = map.lookup("test", Some("/cherry"));
+
+        drop(map);
+        fs::remove_file(&path).unwrap();
+
+        assert!(found.is_some());
+        assert!(match_path.is_some());
+        assert!(other_path.is_none());
+    }
+}
