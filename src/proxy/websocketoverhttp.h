@@ -112,7 +112,9 @@ public:
     // first frame can't be a continuation. returns the actual number of content bytes removed,
     // which may be less than `count` if there are not enough content bytes available, or if a frame
     // in a multipart message needs to be removed and there is no frame after it to retain the type.
-    static int removeContentFromFrames(QList<WebSocket::Frame> *frames, int count);
+    // if `framesMax` is >= 0, no more than that many frames are removed.
+    static int removeContentFromFrames(QList<WebSocket::Frame> *frames, int count,
+                                       int framesMax = -1);
 
 private:
     class DisconnectManager;

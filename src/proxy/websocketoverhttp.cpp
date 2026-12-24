@@ -453,7 +453,7 @@ private:
         } else {
             bool ok = false;
             events +=
-                framesToEvents(outFrames, BUFFER_SIZE, maxEvents, &ok, &reqFrames, &reqContentSize);
+                framesToEvents(outFrames, maxEvents, BUFFER_SIZE, &ok, &reqFrames, &reqContentSize);
             if (!ok) {
                 updating = false;
                 queueError(ErrorGeneric);
@@ -611,7 +611,11 @@ private:
         int nonCloseContentBytesAccepted = qMin(contentBytesAccepted, reqContentSize);
 
         int outFramesCountOrig = outFrames.count();
-        int contentRemoved = removeContentFromFrames(&outFrames, nonCloseContentBytesAccepted);
+
+        // Limit the removal to the frames in the request. Otherwise, any zero-sized frames that
+        // were added to outFrames after the request was sent would be removed without being sent
+        int contentRemoved =
+            removeContentFromFrames(&outFrames, nonCloseContentBytesAccepted, reqFrames);
         int framesRemoved = outFramesCountOrig - outFrames.count();
 
         // Guaranteed to succeed, since reqContentSize represents the initial data in outFrames and
@@ -627,9 +631,7 @@ private:
             return;
         }
 
-        // FramesRemoved could exceed reqFrames if any zero-sized frames are appended to outFrames
-        // before acceptance, causing them to be removed even though they weren't in the request
-        outFramesReplay = qMax(reqFrames - framesRemoved, 0);
+        outFramesReplay = reqFrames - framesRemoved;
 
         outContentReplay = reqContentSize - contentRemoved;
 
@@ -1081,10 +1083,12 @@ QList<WebSocketOverHttp::Event> WebSocketOverHttp::framesToEvents(const QList<Fr
     return out;
 }
 
-int WebSocketOverHttp::removeContentFromFrames(QList<WebSocket::Frame> *frames, int count) {
+int WebSocketOverHttp::removeContentFromFrames(QList<WebSocket::Frame> *frames, int count,
+                                               int framesMax) {
     int left = count;
+    int framesRemoved = 0;
 
-    while (!frames->isEmpty()) {
+    while (!frames->isEmpty() && (framesMax < 0 || framesRemoved < framesMax)) {
         WebSocket::Frame &f = frames->first();
 
         // Not allowed
@@ -1111,6 +1115,7 @@ int WebSocketOverHttp::removeContentFromFrames(QList<WebSocket::Frame> *frames, 
             break;
 
         frames->removeFirst();
+        ++framesRemoved;
 
         // If removed frame was part of a multipart message, carry over the type
         if (more) {
