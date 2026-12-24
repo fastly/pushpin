@@ -196,6 +196,19 @@ static Variant convertToJsonStyle(const Variant &in) {
     return v;
 }
 
+static bool isNumber(const Variant &in) {
+    switch (typeId(in)) {
+    case VariantType::Int:
+    case VariantType::UInt:
+    case VariantType::LongLong:
+    case VariantType::ULongLong:
+    case VariantType::Double:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool _compareJsonValues(const Variant &a, const Variant &b) {
     if (typeId(a) == VariantType::Map && typeId(b) == VariantType::Map) {
         VariantMap am = a.toMap();
@@ -234,8 +247,11 @@ static bool _compareJsonValues(const Variant &a, const Variant &b) {
         return (a.toBool() == b.toBool());
     } else if (typeId(a) == VariantType::Invalid && typeId(b) == VariantType::Invalid) {
         return true;
-    } else if (canConvert(a, VariantType::Int) && canConvert(b, VariantType::Int)) {
-        return (a.toInt() == b.toInt());
+    } else if (isNumber(a) && isNumber(b)) {
+        if (typeId(a) == VariantType::Double || typeId(b) == VariantType::Double)
+            return (a.toDouble() == b.toDouble());
+        else
+            return (a.toLongLong() == b.toLongLong());
     } else
         return false;
 }
@@ -285,7 +301,7 @@ Variant patch(const Variant &data, const VariantList &ops, QString *errorMessage
             }
 
             Variant value = keyedObjectGetValue(vop, "value");
-            ptr.setValue(value);
+            ptr.insertValue(value);
         } else if (type == "remove") {
             if (!ptr.exists()) {
                 if (errorMessage)
@@ -338,7 +354,7 @@ Variant patch(const Variant &data, const VariantList &ops, QString *errorMessage
             if (ptr.isNull())
                 return Variant();
 
-            ptr.setValue(value);
+            ptr.insertValue(value);
         } else if (type == "copy") {
             QString from = getString(vop, pn, "from", true, &ok, errorMessage);
             if (!ok)
@@ -358,11 +374,17 @@ Variant patch(const Variant &data, const VariantList &ops, QString *errorMessage
             if (ptr.isNull())
                 return Variant();
 
-            ptr.setValue(fromPtr.value());
+            ptr.insertValue(fromPtr.value());
         } else if (type == "test") {
             if (!keyedObjectContains(vop, "value")) {
                 if (errorMessage)
                     *errorMessage = "op does not contain 'value'";
+                return Variant();
+            }
+
+            if (!ptr.exists()) {
+                if (errorMessage)
+                    *errorMessage = "location does not exist";
                 return Variant();
             }
 

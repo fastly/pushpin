@@ -344,6 +344,32 @@ bool JsonPointer::setValue(const Variant &value) {
         return false;
 }
 
+static bool insertValueFunc(Variant *v, const JsonPointer::Ref &ref, void *_data) {
+    // Only arrays with an explicit index differ from setValue
+    if (ref.type != JsonPointer::Ref::Array || ref.index < 0)
+        return setValueFunc(v, ref, _data);
+
+    std::pair<Variant, Variant> &data = *((std::pair<Variant, Variant> *)_data);
+
+    VariantList l = v->toList();
+    if (ref.index > l.count())
+        return false;
+
+    l.insert(ref.index, data.first);
+    *v = l;
+    data.second = true;
+    return true;
+}
+
+bool JsonPointer::insertValue(const Variant &value) {
+    std::pair<Variant, Variant> data;
+    data.first = value;
+    if (execute(insertValueFunc, &data))
+        return data.second.toBool();
+    else
+        return false;
+}
+
 bool JsonPointer::isWithin(const QString &bPointerStr, const QString &aPointerStr) {
     if (!aPointerStr.startsWith('/') || !bPointerStr.startsWith('/') || aPointerStr == bPointerStr)
         return false;
@@ -448,7 +474,8 @@ JsonPointer JsonPointer::resolve(Variant *data, const QString &pointerStr, QStri
                     return JsonPointer();
                 }
 
-                if (index < 0 || index >= l.count()) {
+                // Allow referring to one past the end, for inserting
+                if (index < 0 || index > l.count()) {
                     if (errorMessage)
                         *errorMessage = "index out of range";
                     return JsonPointer();

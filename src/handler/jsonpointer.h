@@ -66,6 +66,10 @@ public:
     bool remove();
     bool setValue(const Variant &value);
 
+    // Like setValue, except if the location is an array index then the value is inserted before
+    // the existing element rather than replacing it
+    bool insertValue(const Variant &value);
+
     static bool isWithin(const QString &bPointerStr, const QString &aPointerStr);
     static JsonPointer resolve(Variant *data, const QString &pointerStr, QString *errorMessage = 0);
 
